@@ -1,0 +1,93 @@
+<section class="registration-apply">
+  @if (isLoading()) {
+    <p class="registration-apply__hint">Загрузка…</p>
+  } @else if (tournament(); as currentTournament) {
+    <h1 class="registration-apply__title">{{ currentTournament.name }}</h1>
+    <p class="registration-apply__hint">
+      {{ currentTournament.city }} · {{ currentTournament.date_start | date: 'd MMMM y' }}
+    </p>
+    <p class="registration-apply__hint">
+      Регистрация до {{ currentTournament.date_finish_registration | date: 'd MMMM' }}
+    </p>
+
+    @if (!isOpen()) {
+      <p class="registration-apply__hint">Регистрация на этот турнир закрыта.</p>
+      <a class="registration-apply__back" [routerLink]="TOURNAMENTS_URL">К списку турниров</a>
+    } @else if (!isAuth()) {
+      <div class="registration-apply__prompt">
+        <h2 class="registration-apply__section-title">Нужен аккаунт</h2>
+        <p class="registration-apply__hint">
+          Войдите или создайте аккаунт — личные данные подтянутся автоматически.
+        </p>
+        <div class="registration-apply__actions">
+          <a
+            class="registration-apply__primary"
+            [queryParams]="{ returnUrl: RETURN_URL }"
+            [routerLink]="AUTH_URL"
+          >
+            Войти
+          </a>
+          <a
+            class="registration-apply__secondary"
+            [queryParams]="{ returnUrl: RETURN_URL }"
+            [routerLink]="AUTH_REGISTRATION_URL"
+          >
+            Создать аккаунт
+          </a>
+        </div>
+      </div>
+    } @else if (!user()) {
+      <p class="registration-apply__hint">Не удалось загрузить профиль участника.</p>
+      <a
+        class="registration-apply__back"
+        [queryParams]="{ returnUrl: RETURN_URL }"
+        [routerLink]="AUTH_URL"
+      >
+        Войти заново
+      </a>
+    } @else {
+      <form class="registration-apply__form" (submit)="onSubmit($event)">
+        <div class="registration-apply__section">
+          <h2 class="registration-apply__section-title">Номинации</h2>
+          <p class="registration-apply__hint">
+            Вы вошли как {{ user()?.surname }} {{ user()?.name }}. Выберите номинации.
+          </p>
+
+          <div class="registration-apply__nominations">
+            @for (nomination of nominations(); track nomination.id) {
+              <label class="registration-apply__nomination">
+                <input
+                  type="checkbox"
+                  [checked]="isNominationSelected(nomination.id)"
+                  (change)="toggleNomination(nomination.id)"
+                />
+                <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
+                <span class="registration-apply__nomination-meta">
+                  {{ GENDER_LABELS[nomination.gender] }}
+                </span>
+              </label>
+            } @empty {
+              <p class="registration-apply__hint">Номинации пока не добавлены.</p>
+            }
+          </div>
+        </div>
+
+        @if (errorMessage(); as message) {
+          <p class="registration-apply__error">{{ message }}</p>
+        }
+
+        <button
+          class="registration-apply__primary"
+          type="submit"
+          [disabled]="isSubmitting() || !nominations().length"
+        >
+          {{ isSubmitting() ? 'Отправляем…' : 'Зарегистрироваться' }}
+        </button>
+      </form>
+    }
+  } @else {
+    <h1 class="registration-apply__title">Турнир не найден</h1>
+    <p class="registration-apply__hint">Возможно, ссылка устарела или турнир был удалён.</p>
+    <a class="registration-apply__back" [routerLink]="TOURNAMENTS_URL">К списку турниров</a>
+  }
+</section>

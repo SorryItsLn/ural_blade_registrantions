@@ -1,10 +1,19 @@
 <header class="header">
   <a class="header__logo" [routerLink]="HOME_ROUTE">Ural Sword</a>
-  <a class="header__link" [href]="LANDING_URL">О турнире</a>
 
-  @if (isAuth()) {
-    <button class="header__link" (click)="onClick()">Выйти</button>
-  } @else {
-    <a class="header__link" [routerLink]="AUTH_URL">Войти</a>
-  }
+  <nav class="header__nav">
+    <a class="header__link header__link_about" [href]="LANDING_URL">О турнире</a>
+
+    @if (isAdmin()) {
+      <a aria-label="Создать турнир" class="header__action" [routerLink]="CREATE_TOURNAMENT_URL">
+        Создать<span class="header__action-word"> турнир</span>
+      </a>
+    }
+
+    @if (isAuth()) {
+      <button class="header__link" type="button" (click)="onClick()">Выйти</button>
+    } @else {
+      <a class="header__link" [routerLink]="AUTH_URL">Войти</a>
+    }
+  </nav>
 </header>

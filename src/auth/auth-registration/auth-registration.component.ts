@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
@@ -56,11 +64,16 @@ export class AuthRegistrationComponent {
   readonly #router = inject(Router);
   readonly #destroyRef = inject(DestroyRef);
 
+  readonly returnUrl = input<string>();
+
   readonly #model = signal<RegistrationModel>(createEmptyRegistration());
 
   protected readonly GENDERS = GENDERS;
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly SIGN_IN_URL = `/${AUTH_ROUTING_BASE}`;
+  protected readonly signInQueryParams = computed(() =>
+    this.returnUrl() ? { returnUrl: this.returnUrl() } : {},
+  );
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly registrationForm = form(this.#model, (path) => {
@@ -121,9 +134,17 @@ export class AuthRegistrationComponent {
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe({
-        next: () => void this.#router.navigateByUrl(`/${REGISTRATION_ROUTING_BASE}`),
+        next: () => void this.#router.navigateByUrl(this.#redirectUrl()),
         error: (error: unknown) =>
           this.errorMessage.set(getApiErrorMessage(error, AUTH_REGISTRATION_ERROR_FALLBACK)),
       });
+  }
+
+  #redirectUrl(): string {
+    const returnUrl = this.returnUrl();
+
+    return returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ?
+        returnUrl
+      : `/${REGISTRATION_ROUTING_BASE}`;
   }
 }

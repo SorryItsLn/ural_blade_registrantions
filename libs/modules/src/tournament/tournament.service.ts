@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { patchState, signalStore, type } from '@ngrx/signals';
 import { entityConfig, setEntities, setEntity, withEntities } from '@ngrx/signals/entities';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 import { ApiGateway } from '@ural-sword/core';
 
@@ -37,6 +37,10 @@ export class TournamentApiService extends signalStore(
     return this.#apiGateway
       .get<GetTournamentResponse>(`${this.#baseUrl}/`, { queryParams: { key } })
       .pipe(
+        map(({ status, tournament }) => ({
+          status,
+          tournament: tournament ? normalizeTournament(tournament) : null,
+        })),
         tap(({ tournament }) => {
           if (tournament) patchState(this, setEntity(tournament, tournamentEntityConfig));
         }),
@@ -47,6 +51,10 @@ export class TournamentApiService extends signalStore(
     return this.#apiGateway
       .get<GetAllTournamentsResponse>(`${this.#baseUrl}/all`, { queryParams: { ...query } })
       .pipe(
+        map(({ status, tournament }) => ({
+          status,
+          tournament: tournament.map(normalizeTournament),
+        })),
         tap(({ tournament }) => patchState(this, setEntities(tournament, tournamentEntityConfig))),
       );
   }
@@ -87,4 +95,13 @@ export class TournamentApiService extends signalStore(
       { queryParams: { key } },
     );
   }
+}
+
+function normalizeTournament(tournament: Tournament): Tournament {
+  return {
+    ...tournament,
+    nominations: tournament.nominations ?? [],
+    users: tournament.users ?? [],
+    teams: tournament.teams ?? [],
+  };
 }

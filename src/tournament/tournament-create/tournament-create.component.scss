@@ -1,0 +1,125 @@
+@use 'breakpoints' as bp;
+@use 'mixins';
+@use 'typography';
+
+.tournament-create {
+  width: 100%;
+  max-width: 640px;
+  margin: 48px auto 0;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+
+  @include bp.mobile {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: var(--radius);
+  }
+
+  &__title {
+    @include typography.title_h2;
+  }
+
+  &__hint {
+    margin-top: 8px;
+
+    @include typography.text_muted;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+    gap: 24px;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__section-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    @include bp.mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    @include typography.form_label;
+  }
+
+  &__input {
+    @include mixins.field;
+
+    background-color: var(--bg);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: var(--text-faint);
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    &:disabled {
+      background-color: var(--surface-alt);
+      color: var(--text-faint);
+      cursor: default;
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: var(--error);
+    }
+  }
+
+  &__error {
+    color: var(--error);
+    font-size: 14px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__hint + &__actions {
+    margin-top: 24px;
+  }
+
+  &__submit {
+    @include mixins.button_primary;
+
+    width: 100%;
+  }
+
+  &__secondary {
+    @include mixins.button_secondary;
+
+    width: 100%;
+  }
+}

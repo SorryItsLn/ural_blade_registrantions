@@ -157,6 +157,12 @@
 
   <p class="auth-registration__hint auth-registration__hint_footer">
     Уже есть аккаунт?
-    <a class="auth-registration__link" [routerLink]="SIGN_IN_URL">Войти</a>
+    <a
+      class="auth-registration__link"
+      [queryParams]="signInQueryParams()"
+      [routerLink]="SIGN_IN_URL"
+    >
+      Войти
+    </a>
   </p>
 </div>

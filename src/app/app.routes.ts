@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { AUTH_ROUTING_BASE } from '../auth/consts';
 import { REGISTRATION_ROUTING_BASE } from '../registration/consts';
-import { TOURNAMENT_BASE } from '../tournament/tournament.routes';
+import { TOURNAMENT_BASE } from '../tournament/consts';
 
 export const appRoutes: Routes = [
   { path: '', redirectTo: `/${REGISTRATION_ROUTING_BASE}`, pathMatch: 'full' },

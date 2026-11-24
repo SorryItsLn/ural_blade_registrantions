@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'mixins';
 
 :host {
   display: block;
@@ -14,8 +15,10 @@
   margin: 0 auto;
   padding: 0 var(--content-padding);
   padding-top: env(safe-area-inset-top);
+  gap: 16px;
 
   &__logo {
+    flex-shrink: 0;
     color: var(--primary-text);
     font-weight: 700;
     font-size: 22px;
@@ -23,26 +26,62 @@
     text-decoration: none;
   }
 
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
   &__link {
+    appearance: none;
+    padding: 0;
+    border: none;
+    background: none;
     color: var(--text-muted);
+    font-weight: 400;
     font-size: 14px;
+    line-height: 1.4;
+    font-family: inherit;
     text-decoration: none;
+    cursor: pointer;
 
     @include bp.hover {
       &:hover {
         color: var(--text);
       }
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
   }
 
-  button.header__link {
-    all: unset;
-    box-sizing: border-box;
-    cursor: pointer;
+  &__action {
+    @include mixins.button_primary;
+
+    flex-shrink: 0;
+  }
+
+  &__action-word {
+    white-space: pre;
   }
 
   @include bp.mobile {
     padding-right: 16px;
     padding-left: 16px;
+
+    &__logo {
+      font-size: 20px;
+    }
+
+    &__nav {
+      gap: 12px;
+    }
+
+    &__link_about,
+    &__action-word {
+      display: none;
+    }
   }
 }

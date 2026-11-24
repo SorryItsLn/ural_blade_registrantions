@@ -1,0 +1,96 @@
+@use 'breakpoints' as bp;
+@use 'mixins';
+@use 'typography';
+
+.registration-list {
+  &__title {
+    @include typography.title_h1;
+  }
+
+  &__hint {
+    margin-top: 8px;
+
+    @include typography.text_muted;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 24px;
+    gap: 16px;
+
+    @include bp.mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__name {
+    margin: 0;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.2;
+    font-family: var(--font-display);
+  }
+
+  &__status {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+
+    &_open {
+      background-color: var(--success-light);
+      color: var(--success);
+    }
+
+    &_upcoming {
+      background-color: var(--accent-light);
+      color: var(--accent);
+    }
+
+    &_closed {
+      background-color: var(--surface-alt);
+      color: var(--text-muted);
+    }
+  }
+
+  &__meta {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  &__link {
+    @include mixins.button_primary;
+  }
+
+  &__note {
+    color: var(--text-faint);
+    font-size: 14px;
+  }
+}

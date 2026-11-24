@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
 
-export const TOURNAMENT_BASE = 'tournament';
+import { authRedirectGuard } from '../auth/auth.guard';
+import { TOURNAMENT_ROUTING_LINKS } from './consts';
 
 export const tournamentRoutes: Routes = [
   {
-    path: 'create',
-    loadComponent: async () =>
-      (await import('./toornament-create/toornament-create.component')).TournamentCreateComponent,
+    path: TOURNAMENT_ROUTING_LINKS.CREATE,
+    canActivate: [authRedirectGuard],
+    loadComponent: async () => (await import('./tournament-create')).TournamentCreateComponent,
   },
 ];

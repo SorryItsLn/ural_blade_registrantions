@@ -12,11 +12,19 @@
       <input class="auth__input" type="password" [formField]="loginForm.password" />
     </label>
 
-    <button class="auth__submit" type="submit">Войти</button>
+    @if (errorMessage(); as message) {
+      <p class="auth__error">{{ message }}</p>
+    }
+
+    <button class="auth__submit" type="submit" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Входим…' : 'Войти' }}
+    </button>
   </form>
 
   <p class="auth__hint">
     Нет аккаунта?
-    <a class="auth__link" [routerLink]="REGISTRATION_URL">Зарегистрироваться</a>
+    <a class="auth__link" [queryParams]="registrationQueryParams()" [routerLink]="REGISTRATION_URL">
+      Зарегистрироваться
+    </a>
   </p>
 </div>

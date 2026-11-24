@@ -1,0 +1,54 @@
+<section class="registration-list">
+  <h1 class="registration-list__title">Турниры</h1>
+  <p class="registration-list__hint">Выберите турнир и отправьте заявку на участие.</p>
+
+  @if (isLoading()) {
+    <p class="registration-list__hint">Загрузка…</p>
+  } @else if (tournaments().length) {
+    <div class="registration-list__grid">
+      @for (tournament of tournaments(); track tournament.id) {
+        @let status = getStatus(tournament);
+
+        <article class="registration-list__card">
+          <div class="registration-list__header">
+            <h2 class="registration-list__name">{{ tournament.name }}</h2>
+            <span
+              class="registration-list__status"
+              [class.registration-list__status_closed]="status === 'closed'"
+              [class.registration-list__status_open]="status === 'open'"
+              [class.registration-list__status_upcoming]="status === 'upcoming'"
+            >
+              {{ REGISTRATION_STATUS_LABELS[status] }}
+            </span>
+          </div>
+
+          <p class="registration-list__meta">
+            {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM' }} —
+            {{ tournament.date_finish | date: 'd MMMM y' }}
+          </p>
+
+          <p class="registration-list__meta">
+            Регистрация: {{ tournament.date_start_registration | date: 'd MMMM' }} —
+            {{ tournament.date_finish_registration | date: 'd MMMM' }}
+          </p>
+
+          <div class="registration-list__actions">
+            @if (status === 'open') {
+              <a class="registration-list__link" [routerLink]="[APPLY_URL, tournament.id]">
+                Зарегистрироваться
+              </a>
+            } @else if (status === 'upcoming') {
+              <span class="registration-list__note">
+                Старт регистрации {{ tournament.date_start_registration | date: 'd MMMM' }}
+              </span>
+            } @else {
+              <span class="registration-list__note">Регистрация завершена</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="registration-list__hint">Пока нет актуальных турниров.</p>
+  }
+</section>

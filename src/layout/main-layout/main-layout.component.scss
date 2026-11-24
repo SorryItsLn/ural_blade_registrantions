@@ -1,0 +1,19 @@
+@use 'breakpoints' as bp;
+
+.main-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  &__content {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--content-padding);
+    padding-bottom: calc(var(--content-padding) + env(safe-area-inset-bottom));
+
+    @include bp.mobile {
+      padding: 16px;
+    }
+  }
+}

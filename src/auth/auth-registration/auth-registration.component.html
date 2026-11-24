@@ -1,0 +1,162 @@
+<div class="auth-registration">
+  <h1 class="auth-registration__title">Регистрация</h1>
+  <p class="auth-registration__hint">
+    Заполните анкету участника — аккаунт создастся автоматически.
+  </p>
+
+  <form class="auth-registration__form" novalidate (submit)="onSubmit($event)">
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Фамилия</span>
+      <input
+        autocomplete="family-name"
+        class="auth-registration__input"
+        [formField]="registrationForm.surname"
+      />
+      @if (registrationForm.surname().touched() && registrationForm.surname().invalid()) {
+        @for (error of registrationForm.surname().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Имя</span>
+      <input
+        autocomplete="given-name"
+        class="auth-registration__input"
+        [formField]="registrationForm.name"
+      />
+      @if (registrationForm.name().touched() && registrationForm.name().invalid()) {
+        @for (error of registrationForm.name().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Отчество</span>
+      <input
+        autocomplete="additional-name"
+        class="auth-registration__input"
+        [formField]="registrationForm.patronymic"
+      />
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Дата рождения</span>
+      <input
+        autocomplete="bday"
+        class="auth-registration__input"
+        type="date"
+        [formField]="registrationForm.date_birth"
+      />
+      @if (registrationForm.date_birth().touched() && registrationForm.date_birth().invalid()) {
+        @for (error of registrationForm.date_birth().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <fieldset class="auth-registration__group">
+      <legend class="auth-registration__label">Пол</legend>
+      <div class="auth-registration__options">
+        @for (gender of GENDERS; track gender) {
+          <label class="auth-registration__option">
+            <input type="radio" [formField]="registrationForm.gender" [value]="gender" />
+            {{ GENDER_LABELS[gender] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Клуб</span>
+      <input class="auth-registration__input" [formField]="registrationForm.club" />
+      @if (registrationForm.club().touched() && registrationForm.club().invalid()) {
+        @for (error of registrationForm.club().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Город</span>
+      <input class="auth-registration__input" [formField]="registrationForm.city" />
+      @if (registrationForm.city().touched() && registrationForm.city().invalid()) {
+        @for (error of registrationForm.city().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Телефон</span>
+      <input
+        autocomplete="tel"
+        class="auth-registration__input"
+        type="tel"
+        [formField]="registrationForm.phone"
+      />
+      @if (registrationForm.phone().touched() && registrationForm.phone().invalid()) {
+        @for (error of registrationForm.phone().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Email</span>
+      <input
+        autocomplete="email"
+        class="auth-registration__input"
+        type="email"
+        [formField]="registrationForm.username"
+      />
+      @if (registrationForm.username().touched() && registrationForm.username().invalid()) {
+        @for (error of registrationForm.username().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <label class="auth-registration__field">
+      <span class="auth-registration__label">Пароль (от 8 символов)</span>
+      <input
+        autocomplete="new-password"
+        class="auth-registration__input"
+        type="password"
+        [formField]="registrationForm.password"
+      />
+      @if (registrationForm.password().touched() && registrationForm.password().invalid()) {
+        @for (error of registrationForm.password().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </label>
+
+    <div class="auth-registration__field">
+      <label class="auth-registration__consent">
+        <input type="checkbox" [formField]="registrationForm.consent" />
+        <span>Согласен на обработку персональных данных</span>
+      </label>
+      @if (registrationForm.consent().touched() && registrationForm.consent().invalid()) {
+        @for (error of registrationForm.consent().errors(); track error.kind) {
+          <span class="auth-registration__error">{{ error.message }}</span>
+        }
+      }
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p class="auth-registration__error">{{ message }}</p>
+    }
+
+    <button class="auth-registration__submit" type="submit" [disabled]="isSubmitting()">
+      Зарегистрироваться
+    </button>
+  </form>
+
+  <p class="auth-registration__hint auth-registration__hint_footer">
+    Уже есть аккаунт?
+    <a class="auth-registration__link" [routerLink]="SIGN_IN_URL">Войти</a>
+  </p>
+</div>

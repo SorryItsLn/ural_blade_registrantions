@@ -1,0 +1,22 @@
+@use 'typography';
+@use 'mixins';
+
+.registration-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 48px;
+  gap: 16px;
+
+  &__title {
+    @include typography.title_h1;
+  }
+
+  &__text {
+    @include typography.text_muted;
+  }
+
+  &__link {
+    @include mixins.button_primary;
+  }
+}

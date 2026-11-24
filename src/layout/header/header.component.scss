@@ -1,0 +1,48 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 var(--content-padding);
+  padding-top: env(safe-area-inset-top);
+
+  &__logo {
+    color: var(--primary-text);
+    font-weight: 700;
+    font-size: 22px;
+    font-family: var(--font-display);
+    text-decoration: none;
+  }
+
+  &__link {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-decoration: none;
+
+    @include bp.hover {
+      &:hover {
+        color: var(--text);
+      }
+    }
+  }
+
+  button.header__link {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  @include bp.mobile {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

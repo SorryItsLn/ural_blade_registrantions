@@ -1,0 +1,157 @@
+<form class="event-form" novalidate (submit)="onSubmit($event)">
+  <h2>Новое мероприятие</h2>
+
+  <div class="formField">
+    <label for="avatar">Фото</label>
+    @if (tournamentCreationModel().avatar_photo) {
+      <img alt="Превью" class="avatar-preview" [src]="tournamentCreationModel().avatar_photo" />
+      <button type="button" (click)="clearAvatar()">Удалить фото</button>
+    }
+    <input accept="image/*" id="avatar" type="file" (change)="onAvatarChange($event)" />
+  </div>
+
+  <div class="formField">
+    <label for="name">Название</label>
+    <input id="name" type="text" [formField]="eventForm.name" />
+    @if (eventForm.name().touched() && eventForm.name().invalid()) {
+      @for (e of eventForm.name().errors(); track e.kind) {
+        <small class="error">{{ e.message }}</small>
+      }
+    }
+  </div>
+
+  <div class="formField">
+    <label for="city">Город</label>
+    <input id="city" type="text" [formField]="eventForm.city" />
+    @if (eventForm.city().touched() && eventForm.city().invalid()) {
+      @for (e of eventForm.city().errors(); track e.kind) {
+        <small class="error">{{ e.message }}</small>
+      }
+    }
+  </div>
+
+  <div class="row">
+    <div class="formField">
+      <label for="date_start">Дата начала</label>
+      <input id="date_start" type="date" [formField]="eventForm.date_start" />
+      @if (eventForm.date_start().touched() && eventForm.date_start().invalid()) {
+        @for (e of eventForm.date_start().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+
+    <div class="formField">
+      <label for="date_finish">Дата окончания</label>
+      <input id="date_finish" type="date" [formField]="eventForm.date_finish" />
+      @if (eventForm.date_finish().touched() && eventForm.date_finish().invalid()) {
+        @for (e of eventForm.date_finish().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="formField">
+      <label for="time_start">Время начала</label>
+      <input id="time_start" type="time" [formField]="eventForm.time_start" />
+      @if (eventForm.time_start().touched() && eventForm.time_start().invalid()) {
+        @for (e of eventForm.time_start().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+
+    <div class="formField">
+      <label for="time_finish">Время окончания</label>
+      <input id="time_finish" type="time" [formField]="eventForm.time_finish" />
+      @if (eventForm.time_finish().touched() && eventForm.time_finish().invalid()) {
+        @for (e of eventForm.time_finish().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="formField">
+      <label for="date_start_registration">Начало регистрации</label>
+      <input
+        id="date_start_registration"
+        type="date"
+        [formField]="eventForm.date_start_registration"
+      />
+      @if (
+        eventForm.date_start_registration().touched() &&
+        eventForm.date_start_registration().invalid()
+      ) {
+        @for (e of eventForm.date_start_registration().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+
+    <div class="formField">
+      <label for="date_finish_registration">Конец регистрации</label>
+      <input
+        id="date_finish_registration"
+        type="date"
+        [formField]="eventForm.date_finish_registration"
+      />
+      @if (
+        eventForm.date_finish_registration().touched() &&
+        eventForm.date_finish_registration().invalid()
+      ) {
+        @for (e of eventForm.date_finish_registration().errors(); track e.kind) {
+          <small class="error">{{ e.message }}</small>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Контакт -->
+  <div class="formField">
+    <label for="contact_administrator">Контакт администратора</label>
+    <input id="contact_administrator" type="text" [formField]="eventForm.contact_administrator" />
+    @if (
+      eventForm.contact_administrator().touched() && eventForm.contact_administrator().invalid()
+    ) {
+      @for (e of eventForm.contact_administrator().errors(); track e.kind) {
+        <small class="error">{{ e.message }}</small>
+      }
+    }
+  </div>
+
+  <div class="formField">
+    <label for="nomination">Номинации</label>
+    <div class="row">
+      <input
+        id="nomination"
+        type="text"
+        [value]="newNomination()"
+        (input)="newNomination.set($any($event.target).value)"
+        (keydown.enter)="$event.preventDefault(); addNomination()"
+      />
+      <button type="button" (click)="addNomination()">Добавить</button>
+    </div>
+
+    @if (tournamentCreationModel().nominations.length) {
+      <ul class="chips">
+        @for (n of tournamentCreationModel().nominations; track $index) {
+          <li>
+            {{ n }}
+            <button aria-label="Удалить номинацию" type="button" (click)="removeNomination($index)">
+              ×
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="actions">
+    <button type="submit" [disabled]="eventForm().invalid()">Создать</button>
+    <button type="button" (click)="onReset()">Сбросить</button>
+  </div>
+</form>

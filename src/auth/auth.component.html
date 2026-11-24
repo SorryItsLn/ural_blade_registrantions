@@ -1,0 +1,22 @@
+<div class="auth">
+  <h1 class="auth__title">Вход</h1>
+
+  <form class="auth__form" (submit)="onSubmit($event)">
+    <label class="auth__field">
+      <span class="auth__label">Email</span>
+      <input class="auth__input" type="email" [formField]="loginForm.email" />
+    </label>
+
+    <label class="auth__field">
+      <span class="auth__label">Пароль</span>
+      <input class="auth__input" type="password" [formField]="loginForm.password" />
+    </label>
+
+    <button class="auth__submit" type="submit">Войти</button>
+  </form>
+
+  <p class="auth__hint">
+    Нет аккаунта?
+    <a class="auth__link" [routerLink]="REGISTRATION_URL">Зарегистрироваться</a>
+  </p>
+</div>

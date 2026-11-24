@@ -1,0 +1,6 @@
+{
+  "compilerOptions": { "types": [] },
+  "exclude": ["src/**/*.spec.ts", "libs/**/*.spec.ts"],
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "libs/**/*.ts"]
+}

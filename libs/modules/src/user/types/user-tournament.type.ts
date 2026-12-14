@@ -1,3 +1,9 @@
-export type UserTournament = { tournament: string; nominations: string[] };
+export type UserTournamentNomination = { nomination_id: string; name: string };
+
+export type UserTournament = {
+  tournament_id: string;
+  tournament: string;
+  nominations: UserTournamentNomination[];
+};
 
 export type GetUserTournamentsResponse = UserTournament[];

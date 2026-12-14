@@ -16,6 +16,7 @@ import {
   AuthService,
   NominationApiService,
   RegistrationApiService,
+  TeamApiService,
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
@@ -39,6 +40,7 @@ import { isRegistrationOpen } from '../utils';
 export class RegistrationApplyComponent {
   readonly #tournamentService = inject(TournamentApiService);
   readonly #nominationService = inject(NominationApiService);
+  readonly #teamService = inject(TeamApiService);
   readonly #registrationService = inject(RegistrationApiService);
   readonly #authService = inject(AuthService);
   readonly #router = inject(Router);
@@ -74,6 +76,29 @@ export class RegistrationApplyComponent {
   protected readonly nominations = computed(() => {
     return this.tournament()?.nominations ?? [];
   });
+  protected readonly teams = this.#teamService.teamsEntities;
+  protected readonly selectedTeamId = signal<string>('');
+  protected readonly captainTeams = computed(() => {
+    const user = this.user();
+
+    return user ? this.teams().filter((team) => team.creator === user.id) : [];
+  });
+  protected readonly nominationGroups = computed(() => {
+    const nominations = this.nominations();
+
+    return [
+      {
+        title: 'Одиночные',
+        mass: false,
+        nominations: nominations.filter((nomination) => !nomination.mass),
+      },
+      {
+        title: 'Массовые',
+        mass: true,
+        nominations: nominations.filter((nomination) => nomination.mass === true),
+      },
+    ].filter((group) => group.nominations.length);
+  });
   protected readonly user = computed(() => this.#user() ?? null);
   protected readonly isLoading = computed(
     () => this.#tournamentData() === undefined || (this.isAuth() && this.#user() === undefined),
@@ -87,12 +112,11 @@ export class RegistrationApplyComponent {
   protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
-    this.#nominationService
-      .getAll()
-      .pipe(
-        catchError(() => of(null)),
-        takeUntilDestroyed(this.#destroyRef),
-      )
+    forkJoin({
+      nominations: this.#nominationService.getAll().pipe(catchError(() => of(null))),
+      teams: this.#teamService.getAll().pipe(catchError(() => of(null))),
+    })
+      .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe();
   }
 
@@ -109,6 +133,11 @@ export class RegistrationApplyComponent {
     this.errorMessage.set(null);
   }
 
+  protected selectTeam(event: Event): void {
+    this.selectedTeamId.set((event.target as HTMLSelectElement).value);
+    this.errorMessage.set(null);
+  }
+
   protected onSubmit(event: Event): void {
     event.preventDefault();
 
@@ -120,27 +149,42 @@ export class RegistrationApplyComponent {
     }
 
     const nominationNames = this.#selectedNominationNames();
-    const nominationIds = this.#nominationService
+    const selectedNominations = this.#nominationService
       .nominationsEntities()
-      .filter((el) => nominationNames.includes(el.name));
+      .filter((nomination) => nominationNames.includes(nomination.name));
+    const individualNominations = selectedNominations.filter((nomination) => !nomination.mass);
+    const massNominations = selectedNominations.filter((nomination) => nomination.mass === true);
+    const teamId = this.selectedTeamId();
 
-    if (!nominationIds.length) {
+    if (!selectedNominations.length) {
       this.errorMessage.set('Выберите хотя бы одну номинацию');
+      return;
+    }
+
+    if (massNominations.length && !teamId) {
+      this.errorMessage.set('Для массовых номинаций выберите команду');
       return;
     }
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    forkJoin(
-      nominationIds.map((nomination) =>
+    forkJoin([
+      ...individualNominations.map((nomination) =>
         this.#registrationService.registerUser({
           tournament_id: tournamentId,
           nomination_id: nomination.id,
           user_id: user.id,
         }),
       ),
-    )
+      ...massNominations.map((nomination) =>
+        this.#registrationService.registerTeam({
+          team_id: teamId,
+          tournament_id: tournamentId,
+          nomination_id: nomination.id,
+        }),
+      ),
+    ])
       .pipe(
         take(1),
         finalize(() => this.isSubmitting.set(false)),

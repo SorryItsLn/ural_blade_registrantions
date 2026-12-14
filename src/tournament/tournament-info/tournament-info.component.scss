@@ -1,0 +1,105 @@
+@use 'breakpoints' as bp;
+@use 'typography';
+
+.tournament-info {
+  width: 100%;
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+
+  &__back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--primary-text);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &__title {
+    @include typography.title_h2;
+  }
+
+  &__hint {
+    @include typography.text_muted;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    margin-top: 28px;
+    padding-top: 24px;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  &__section-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.2;
+    font-family: var(--font-display);
+  }
+
+  &__nominations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__nomination {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  &__list-title {
+    @include typography.form_label;
+
+    margin: 8px 0 0;
+    color: var(--text-muted);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding-left: 22px;
+    gap: 8px;
+  }
+
+  &__participant {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  &__participant:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  &__participant-name {
+    display: block;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  &__participant-meta {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  @include bp.mobile {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: var(--radius);
+  }
+}

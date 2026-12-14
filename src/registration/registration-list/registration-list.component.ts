@@ -6,6 +6,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService, Tournament, TournamentApiService } from '@ural-sword/modules';
 
+import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
 import { TournamentEditModalComponent } from '../../tournament/tournament-edit-modal';
 import {
   REGISTRATION_ROUTING_BASE,
@@ -39,6 +40,7 @@ export class RegistrationListComponent {
 
   protected readonly REGISTRATION_STATUS_LABELS = REGISTRATION_STATUS_LABELS;
   protected readonly APPLY_URL = `/${REGISTRATION_ROUTING_BASE}/${REGISTRATION_ROUTING_LINKS.APPLY}`;
+  protected readonly REGISTRATIONS_URL = `/${TOURNAMENT_BASE}/${TOURNAMENT_ROUTING_LINKS.REGISTRATIONS}`;
   protected readonly isAdmin = this.#authService.isAdmin;
   protected readonly editingTournament = signal<Tournament | null>(null);
   protected readonly updateSuccessMessage = signal<string | null>(null);

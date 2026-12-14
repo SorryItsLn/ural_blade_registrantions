@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
+  computed,
   inject,
   input,
   linkedSignal,
@@ -10,15 +12,17 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
-import { finalize, take } from 'rxjs';
+import { catchError, finalize, of, take } from 'rxjs';
 
 import {
+  NominationApiService,
   Tournament,
   TournamentApiService,
   UpdateTournamentRequest,
   getApiErrorMessage,
 } from '@ural-sword/modules';
 
+import { GENDER_LABELS } from '../../registration/consts';
 import { TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
 
 type TournamentEditModel = {
@@ -64,6 +68,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
 })
 export class TournamentEditModalComponent {
   readonly #tournamentService = inject(TournamentApiService);
+  readonly #nominationService = inject(NominationApiService);
   readonly #destroyRef = inject(DestroyRef);
 
   readonly tournament = input.required<Tournament>();
@@ -71,6 +76,15 @@ export class TournamentEditModalComponent {
   readonly closed = output<void>();
 
   readonly #model = linkedSignal<TournamentEditModel>(() => toEditModel(this.tournament()));
+  readonly #selectedNominationIds = linkedSignal<string[]>(() =>
+    this.tournament().nominations.map((nomination) => nomination.id),
+  );
+
+  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly nominations = this.#nominationService.nominationsEntities;
+  protected readonly inTournamentIds = computed(
+    () => new Set(this.tournament().nominations.map((nomination) => nomination.id)),
+  );
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly tournamentForm = form(this.#model, (path) => {
@@ -130,6 +144,16 @@ export class TournamentEditModalComponent {
     });
   });
 
+  constructor() {
+    this.#nominationService
+      .getAll()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+  }
+
   protected close(): void {
     if (this.isSubmitting()) {
       return;
@@ -142,6 +166,40 @@ export class TournamentEditModalComponent {
     if (event.target === event.currentTarget) {
       this.close();
     }
+  }
+
+  protected onBackdropEscape(event: Event): void {
+    event.stopPropagation();
+    this.close();
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onDocumentEscape(event: Event): void {
+    if (event.defaultPrevented) {
+      return;
+    }
+
+    this.close();
+  }
+
+  protected isInTournament(id: string): boolean {
+    return this.inTournamentIds().has(id);
+  }
+
+  protected isNominationSelected(id: string): boolean {
+    return this.#selectedNominationIds().includes(id);
+  }
+
+  protected toggleNomination(id: string): void {
+    if (this.isInTournament(id)) {
+      return;
+    }
+
+    const selected = this.#selectedNominationIds();
+
+    this.#selectedNominationIds.set(
+      selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+    );
   }
 
   protected onSubmit(event: Event): void {
@@ -171,6 +229,7 @@ export class TournamentEditModalComponent {
       date_finish_registration: model.date_finish_registration,
       contact_administrator: model.contact_administrator.trim(),
       avatar_photo: tournament.avatar_photo,
+      nominations: this.#selectedNominationIds(),
     };
 
     this.isSubmitting.set(true);

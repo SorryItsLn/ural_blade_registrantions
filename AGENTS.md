@@ -6,7 +6,7 @@
 
 ## Структура
 
-- `src/` — приложение. Фичи: `registration`, `auth`, `nomination`, `tournament`, `my-tournaments` плюс `layout` и `not-found`.
+- `src/` — приложение. Фичи: `registration`, `auth`, `nomination`, `tournament`, `my-tournaments`, `my-teams` плюс `layout` и `not-found`.
 - `libs/core` (`@ural-sword/core`) — инфраструктура: `ApiGateway`, `CookieService`, `LocalStorageService`, утилиты стора, общие типы (`Paginated`, `ApiErrorResponse`), type-guard'ы.
 - `libs/modules` (`@ural-sword/modules`) — доменные API-сервисы и типы: `tournament` (турнир, номинации), `registration`, `auth`, `user`, `team`, `common` (`getApiErrorMessage`).
 - `libs/shared-ui` (`@ural-sword/shared-ui`) — переиспользуемые UI-утилиты (`FormControlWrapper`).

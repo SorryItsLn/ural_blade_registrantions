@@ -1,0 +1,35 @@
+<section class="my-teams">
+  <div class="my-teams__header">
+    <div>
+      <h1 class="my-teams__title">Мои команды</h1>
+      <p class="my-teams__hint">Команды, которые вы создали.</p>
+    </div>
+
+    <a class="my-teams__create" [routerLink]="CREATE_TEAM_URL">Создать команду</a>
+  </div>
+
+  @if (isLoading()) {
+    <p class="my-teams__hint">Загрузка…</p>
+  } @else if (errorMessage(); as message) {
+    <p class="my-teams__error">{{ message }}</p>
+  } @else if (myTeams().length) {
+    <div class="my-teams__list">
+      @for (team of myTeams(); track team.id) {
+        <article class="my-teams__card">
+          <h2 class="my-teams__name">{{ team.name }}</h2>
+
+          <div class="my-teams__meta">
+            <span class="my-teams__meta-item">{{ GENDER_LABELS[team.gender] }}</span>
+            <span class="my-teams__meta-item">{{ team.nomination_type }}</span>
+          </div>
+
+          <p class="my-teams__roster">
+            Бойцов: {{ team.fighters.length }} · Саппортов: {{ team.supports.length }}
+          </p>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="my-teams__hint">У вас пока нет команд.</p>
+  }
+</section>

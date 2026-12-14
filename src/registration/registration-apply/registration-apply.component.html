@@ -53,23 +53,62 @@
             Вы вошли как {{ user()?.surname }} {{ user()?.name }}. Выберите номинации.
           </p>
 
-          <div class="registration-apply__nominations">
-            @for (nomination of nominations(); track nomination.name) {
-              <label class="registration-apply__nomination">
-                <input
-                  type="checkbox"
-                  [checked]="isNominationSelected(nomination.name)"
-                  (change)="toggleNomination(nomination.name)"
-                />
-                <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
-                <span class="registration-apply__nomination-meta">
-                  {{ GENDER_LABELS[nomination.gender] }}
-                </span>
-              </label>
-            } @empty {
-              <p class="registration-apply__hint">Номинации пока не добавлены.</p>
+          @if (nominationGroups().length) {
+            @for (group of nominationGroups(); track group.title) {
+              <div class="registration-apply__section">
+                <h3 class="registration-apply__section-title">{{ group.title }}</h3>
+
+                @if (group.mass) {
+                  <p class="registration-apply__hint">
+                    На массовые номинации можно записать только командой.
+                  </p>
+                }
+
+                @if (group.mass) {
+                  <div class="registration-apply__team-row">
+                    <label class="registration-apply__team-field">
+                      <span class="registration-apply__hint">Команда</span>
+                      <select
+                        class="registration-apply__team-select"
+                        [value]="selectedTeamId()"
+                        (change)="selectTeam($event)"
+                      >
+                        <option value="">Выберите команду</option>
+                        @for (team of captainTeams(); track team.id) {
+                          <option [value]="team.id">{{ team.name }}</option>
+                        }
+                      </select>
+                    </label>
+
+                    <button
+                      class="registration-apply__secondary registration-apply__team-create"
+                      type="button"
+                    >
+                      Создать команду
+                    </button>
+                  </div>
+                }
+
+                <div class="registration-apply__nominations">
+                  @for (nomination of group.nominations; track nomination.name) {
+                    <label class="registration-apply__nomination">
+                      <input
+                        type="checkbox"
+                        [checked]="isNominationSelected(nomination.name)"
+                        (change)="toggleNomination(nomination.name)"
+                      />
+                      <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
+                      <span class="registration-apply__nomination-meta">
+                        {{ GENDER_LABELS[nomination.gender] }}
+                      </span>
+                    </label>
+                  }
+                </div>
+              </div>
             }
-          </div>
+          } @else {
+            <p class="registration-apply__hint">Номинации пока не добавлены.</p>
+          }
         </div>
 
         @if (errorMessage(); as message) {

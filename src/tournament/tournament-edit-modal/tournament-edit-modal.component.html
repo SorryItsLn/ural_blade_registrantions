@@ -2,7 +2,7 @@
   class="tournament-edit-modal__backdrop"
   tabindex="-1"
   (click)="onBackdropClick($event)"
-  (keydown.escape)="close()"
+  (keydown.escape)="onBackdropEscape($event)"
 >
   <div
     aria-labelledby="tournament-edit-title"
@@ -157,6 +157,36 @@
           }
         }
       </label>
+
+      <div class="tournament-edit-modal__section">
+        <span class="tournament-edit-modal__label">Номинации</span>
+        <p class="tournament-edit-modal__nomination-meta">
+          Отметьте номинации, которые нужно добавить в турнир.
+        </p>
+
+        <div class="tournament-edit-modal__nominations">
+          @for (nomination of nominations(); track nomination.id) {
+            <label class="tournament-edit-modal__nomination">
+              <input
+                type="checkbox"
+                [checked]="isNominationSelected(nomination.id)"
+                [disabled]="isInTournament(nomination.id)"
+                (change)="toggleNomination(nomination.id)"
+              />
+              <span class="tournament-edit-modal__nomination-name">{{ nomination.name }}</span>
+              <span class="tournament-edit-modal__nomination-meta">
+                @if (isInTournament(nomination.id)) {
+                  Уже в турнире
+                } @else {
+                  {{ GENDER_LABELS[nomination.gender] }}
+                }
+              </span>
+            </label>
+          } @empty {
+            <span class="tournament-edit-modal__nomination-meta">Номинации не найдены.</span>
+          }
+        </div>
+      </div>
 
       @if (errorMessage(); as message) {
         <p class="tournament-edit-modal__error">{{ message }}</p>

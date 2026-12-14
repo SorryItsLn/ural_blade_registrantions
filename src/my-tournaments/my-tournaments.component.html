@@ -8,14 +8,14 @@
     <p class="my-tournaments__error">{{ message }}</p>
   } @else if (tournaments().length) {
     <div class="my-tournaments__list">
-      @for (tournament of tournaments(); track tournament.tournament) {
+      @for (tournament of tournaments(); track tournament.tournament_id) {
         <article class="my-tournaments__card">
           <h2 class="my-tournaments__name">{{ tournament.tournament }}</h2>
 
           @if (tournament.nominations.length) {
             <div class="my-tournaments__nominations">
-              @for (nomination of tournament.nominations; track nomination) {
-                <span class="my-tournaments__nomination">{{ nomination }}</span>
+              @for (nomination of tournament.nominations; track nomination.nomination_id) {
+                <span class="my-tournaments__nomination">{{ nomination.name }}</span>
               }
             </div>
           } @else {

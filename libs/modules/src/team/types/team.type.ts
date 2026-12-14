@@ -1,14 +1,28 @@
 import type { ApiStatusResponse, Gender } from '../../common';
 
-export type Team = {
-  id: string;
-  name: string;
-  nominations_name: string;
-  gender: Gender;
-  nomination_type: string;
+export type Fighter = {
+  full_name: string;
+  city: string;
+  club: string;
+  number: string;
+  birth_date: string;
+  is_captain: boolean;
 };
 
-export type CreateTeamRequest = Omit<Team, 'id'>;
+export type Support = { full_name: string; city: string; birth_date: string; job_title: string };
+
+export type Team = {
+  id: string;
+  creator: string;
+  name: string;
+  gender: Gender;
+  nomination_type: string;
+  avatar_photo: string;
+  fighters: Fighter[];
+  supports: Support[];
+};
+
+export type CreateTeamRequest = Omit<Team, 'id' | 'creator'>;
 
 export type CreateTeamResponse = ApiStatusResponse;
 

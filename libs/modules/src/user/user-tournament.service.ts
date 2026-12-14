@@ -10,7 +10,7 @@ import { GetUserTournamentsResponse, UserTournament } from './types';
 export const userTournamentEntityConfig = entityConfig({
   entity: type<UserTournament>(),
   collection: 'userTournaments',
-  selectId: (item) => item.tournament,
+  selectId: (item) => item.tournament_id,
 });
 
 @Service()

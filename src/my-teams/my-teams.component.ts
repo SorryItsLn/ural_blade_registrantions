@@ -1,0 +1,67 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { finalize, forkJoin, take } from 'rxjs';
+
+import {
+  AuthService,
+  TeamApiService,
+  UserApiService,
+  getApiErrorMessage,
+} from '@ural-sword/modules';
+
+import { GENDER_LABELS } from '../registration/consts';
+import { MY_TEAMS_BASE, MY_TEAMS_ERROR_FALLBACK, MY_TEAMS_ROUTING_LINKS } from './consts';
+
+@Component({
+  selector: 'app-my-teams',
+  imports: [RouterLink],
+  templateUrl: './my-teams.component.html',
+  styleUrl: './my-teams.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MyTeamsComponent {
+  readonly #teamService = inject(TeamApiService);
+  readonly #authService = inject(AuthService);
+  readonly #userService = inject(UserApiService);
+  readonly #destroyRef = inject(DestroyRef);
+
+  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly CREATE_TEAM_URL = `/${MY_TEAMS_BASE}/${MY_TEAMS_ROUTING_LINKS.CREATE}`;
+  protected readonly user = this.#userService.userMe;
+  protected readonly teams = this.#teamService.teamsEntities;
+  protected readonly myTeams = computed(() => {
+    const user = this.user();
+
+    return user ? this.teams().filter((team) => team.creator === user.id) : [];
+  });
+  protected readonly isLoading = signal(true);
+  protected readonly errorMessage = signal<string | null>(null);
+
+  constructor() {
+    this.#load();
+  }
+
+  #load(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    forkJoin({ user: this.#authService.loadUser(), teams: this.#teamService.getAll() })
+      .pipe(
+        take(1),
+        finalize(() => this.isLoading.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe({
+        error: (error: unknown) =>
+          this.errorMessage.set(getApiErrorMessage(error, MY_TEAMS_ERROR_FALLBACK)),
+      });
+  }
+}

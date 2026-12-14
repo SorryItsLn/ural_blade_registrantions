@@ -17,8 +17,8 @@ export type Tournament = {
   date_finish_registration: string;
   contact_administrator: string;
   nominations: Nomination[];
-  users: User['id'][];
-  teams: Team['id'][];
+  users: User[];
+  teams: Team[];
   avatar_photo: string;
 };
 
@@ -26,7 +26,11 @@ export type CreateTournamentRequest = Omit<Tournament, 'id' | 'nominations' | 'u
 
 export type CreateTournamentResponse = ApiStatusResponse & { key: string };
 
-export type UpdateTournamentRequest = CreateTournamentRequest;
+export type UpdateTournamentRequest = CreateTournamentRequest & {
+  nominations?: Nomination['id'][];
+  users?: User['id'][];
+  teams?: Team['id'][];
+};
 
 export type UpdateTournamentResponse = ApiStatusResponse;
 

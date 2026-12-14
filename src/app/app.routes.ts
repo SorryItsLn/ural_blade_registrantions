@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authRedirectGuard } from '../auth/auth.guard';
 import { AUTH_ROUTING_BASE } from '../auth/consts';
+import { MY_TEAMS_BASE, MY_TEAMS_ROUTING_LINKS } from '../my-teams/consts';
 import { MY_TOURNAMENTS_BASE } from '../my-tournaments/consts';
 import { NOMINATION_BASE } from '../nomination/consts';
 import { REGISTRATION_ROUTING_BASE } from '../registration/consts';
@@ -18,6 +19,16 @@ export const appRoutes: Routes = [
     path: MY_TOURNAMENTS_BASE,
     canActivate: [authRedirectGuard],
     loadComponent: async () => (await import('../my-tournaments')).MyTournamentsComponent,
+  },
+  {
+    path: `${MY_TEAMS_BASE}/${MY_TEAMS_ROUTING_LINKS.CREATE}`,
+    canActivate: [authRedirectGuard],
+    loadComponent: async () => (await import('../my-teams')).TeamCreateComponent,
+  },
+  {
+    path: MY_TEAMS_BASE,
+    canActivate: [authRedirectGuard],
+    loadComponent: async () => (await import('../my-teams')).MyTeamsComponent,
   },
   {
     path: NOMINATION_BASE,

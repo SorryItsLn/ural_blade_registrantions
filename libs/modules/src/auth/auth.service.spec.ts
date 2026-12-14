@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { LocalStorageService } from '@ural-sword/core';
+import { CookieService, LocalStorageService } from '@ural-sword/core';
 
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
@@ -20,6 +20,7 @@ describe('AuthService', () => {
         provideHttpClientTesting(),
       ],
     });
+    TestBed.inject(CookieService).remove(AUTH_TOKEN_KEY);
     TestBed.inject(LocalStorageService).remove(AUTH_TOKEN_KEY);
     service = TestBed.inject(AuthService);
     httpTesting = TestBed.inject(HttpTestingController);

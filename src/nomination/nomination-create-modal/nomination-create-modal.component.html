@@ -2,7 +2,7 @@
   class="nomination-create-modal__backdrop"
   tabindex="-1"
   (click)="onBackdropClick($event)"
-  (keydown.escape)="close()"
+  (keydown.escape)="onBackdropEscape($event)"
 >
   <div
     aria-labelledby="nomination-create-title"

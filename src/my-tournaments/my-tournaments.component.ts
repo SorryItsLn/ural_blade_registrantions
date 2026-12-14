@@ -6,6 +6,9 @@ import { UserTournamentApiService, getApiErrorMessage } from '@ural-sword/module
 
 import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
 
+const registrations = [
+  { nomination: 'id', nomination_name: 'name', users: [{ user_id: 1 }], teams: [{ teams_id: 1 }] },
+];
 @Component({
   selector: 'app-my-tournaments',
   templateUrl: './my-tournaments.component.html',

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, take } from 'rxjs';
 
@@ -21,6 +28,17 @@ export class NominationPageComponent {
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly nominations = this.#nominationService.nominationsEntities;
+  protected readonly nominationGroups = computed(() => {
+    const nominations = this.nominations();
+
+    return [
+      { title: 'Одиночные', nominations: nominations.filter((nomination) => !nomination.mass) },
+      {
+        title: 'Массовые',
+        nominations: nominations.filter((nomination) => nomination.mass === true),
+      },
+    ].filter((group) => group.nominations.length);
+  });
   protected readonly isLoading = signal(true);
   protected readonly isCreateOpen = signal(false);
   protected readonly loadErrorMessage = signal<string | null>(null);

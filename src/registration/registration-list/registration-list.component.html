@@ -15,7 +15,8 @@
 
         <article class="registration-list__card">
           <div class="registration-list__header">
-            <h2 class="registration-list__name">{{ tournament.name }}</h2>
+            <span class="registration-list__number">{{ $index + 1 }}</span>
+
             <div class="registration-list__header-actions">
               <span
                 class="registration-list__status"
@@ -52,6 +53,8 @@
             </div>
           </div>
 
+          <h2 class="registration-list__name">{{ tournament.name }}</h2>
+
           <p class="registration-list__meta">
             {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM' }} —
             {{ tournament.date_finish | date: 'd MMMM y' }}
@@ -73,6 +76,12 @@
               </span>
             } @else {
               <span class="registration-list__note">Регистрация завершена</span>
+            }
+
+            @if (isAdmin()) {
+              <a class="registration-list__info" [routerLink]="[REGISTRATIONS_URL, tournament.id]">
+                О турнире
+              </a>
             }
           </div>
         </article>

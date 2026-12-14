@@ -4,6 +4,7 @@ import {
   DestroyRef,
   afterNextRender,
   inject,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -12,6 +13,7 @@ import { catchError, of } from 'rxjs';
 import { AuthService } from '@ural-sword/modules';
 
 import { AUTH_ROUTING_BASE } from '../../auth/consts';
+import { MY_TEAMS_BASE } from '../../my-teams/consts';
 import { MY_TOURNAMENTS_BASE } from '../../my-tournaments/consts';
 import { NOMINATION_BASE } from '../../nomination/consts';
 import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
@@ -30,6 +32,7 @@ export class HeaderComponent {
 
   protected readonly isAuth = this.#isAuthService.isAuth;
   protected readonly isAdmin = this.#isAuthService.isAdmin;
+  protected readonly isMenuOpen = signal(false);
 
   protected readonly HOME_ROUTE = HOME_ROUTE;
   protected readonly LANDING_URL = LANDING_URL;
@@ -37,6 +40,7 @@ export class HeaderComponent {
   protected readonly CREATE_TOURNAMENT_URL = `/${TOURNAMENT_BASE}/${TOURNAMENT_ROUTING_LINKS.CREATE}`;
   protected readonly NOMINATIONS_URL = `/${NOMINATION_BASE}`;
   protected readonly MY_TOURNAMENTS_URL = `/${MY_TOURNAMENTS_BASE}`;
+  protected readonly MY_TEAMS_URL = `/${MY_TEAMS_BASE}`;
 
   constructor() {
     afterNextRender(() => {
@@ -54,7 +58,16 @@ export class HeaderComponent {
     });
   }
 
+  protected toggleMenu(): void {
+    this.isMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  protected closeMenu(): void {
+    this.isMenuOpen.set(false);
+  }
+
   protected onClick(): void {
+    this.closeMenu();
     this.#isAuthService.logout();
   }
 }

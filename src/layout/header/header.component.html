@@ -1,17 +1,41 @@
 <header class="header">
-  <a class="header__logo" [routerLink]="HOME_ROUTE">Ural Sword</a>
+  <a class="header__logo" [routerLink]="HOME_ROUTE" (click)="closeMenu()">Ural Sword</a>
 
-  <nav class="header__nav">
-    <a class="header__link header__link_about" [href]="LANDING_URL">О турнире</a>
+  <button
+    aria-controls="header-nav"
+    class="header__burger"
+    type="button"
+    [attr.aria-expanded]="isMenuOpen()"
+    [attr.aria-label]="isMenuOpen() ? 'Закрыть меню' : 'Открыть меню'"
+    [class.header__burger_open]="isMenuOpen()"
+    (click)="toggleMenu()"
+  >
+    <span class="header__burger-line"></span>
+    <span class="header__burger-line"></span>
+    <span class="header__burger-line"></span>
+  </button>
+
+  <nav class="header__nav" id="header-nav" [class.header__nav_open]="isMenuOpen()">
+    <a class="header__link header__link_about" [href]="LANDING_URL" (click)="closeMenu()">
+      О турнире
+    </a>
 
     @if (isAuth()) {
-      <a class="header__link" [routerLink]="MY_TOURNAMENTS_URL">Мои турниры</a>
+      <a class="header__link" [routerLink]="MY_TOURNAMENTS_URL" (click)="closeMenu()"
+        >Мои турниры</a
+      >
+      <a class="header__link" [routerLink]="MY_TEAMS_URL" (click)="closeMenu()">Мои команды</a>
     }
 
     @if (isAdmin()) {
-      <a class="header__link" [routerLink]="NOMINATIONS_URL">Номинации</a>
+      <a class="header__link" [routerLink]="NOMINATIONS_URL" (click)="closeMenu()">Номинации</a>
 
-      <a aria-label="Создать турнир" class="header__action" [routerLink]="CREATE_TOURNAMENT_URL">
+      <a
+        aria-label="Создать турнир"
+        class="header__action"
+        [routerLink]="CREATE_TOURNAMENT_URL"
+        (click)="closeMenu()"
+      >
         Создать<span class="header__action-word"> турнир</span>
       </a>
     }
@@ -19,7 +43,7 @@
     @if (isAuth()) {
       <button class="header__link" type="button" (click)="onClick()">Выйти</button>
     } @else {
-      <a class="header__link" [routerLink]="AUTH_URL">Войти</a>
+      <a class="header__link" [routerLink]="AUTH_URL" (click)="closeMenu()">Войти</a>
     }
   </nav>
 </header>

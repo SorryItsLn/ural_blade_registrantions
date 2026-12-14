@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   inject,
   output,
   signal,
@@ -61,6 +62,20 @@ export class NominationCreateModalComponent {
     if (event.target === event.currentTarget) {
       this.close();
     }
+  }
+
+  protected onBackdropEscape(event: Event): void {
+    event.stopPropagation();
+    this.close();
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onDocumentEscape(event: Event): void {
+    if (event.defaultPrevented) {
+      return;
+    }
+
+    this.close();
   }
 
   protected onSubmit(event: Event): void {

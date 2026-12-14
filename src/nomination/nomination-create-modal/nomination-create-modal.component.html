@@ -33,10 +33,12 @@
         }
       </label>
 
-      <label class="nomination-create-modal__field">
-        <span class="nomination-create-modal__label">Массовая номинация</span>
-        <input type="checkbox" [formField]="nominationForm.mass" />
-      </label>
+      <div class="nomination-create-modal__options">
+        <label class="nomination-create-modal__option">
+          <input type="checkbox" [formField]="nominationForm.mass" />
+          Массовая номинация
+        </label>
+      </div>
 
       <fieldset class="nomination-create-modal__group">
         <legend class="nomination-create-modal__label">Пол</legend>

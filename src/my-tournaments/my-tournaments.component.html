@@ -1,0 +1,30 @@
+<section class="my-tournaments">
+  <h1 class="my-tournaments__title">Мои турниры</h1>
+  <p class="my-tournaments__hint">Турниры, на которые вы зарегистрированы.</p>
+
+  @if (isLoading()) {
+    <p class="my-tournaments__hint">Загрузка…</p>
+  } @else if (errorMessage(); as message) {
+    <p class="my-tournaments__error">{{ message }}</p>
+  } @else if (tournaments().length) {
+    <div class="my-tournaments__list">
+      @for (tournament of tournaments(); track tournament.tournament) {
+        <article class="my-tournaments__card">
+          <h2 class="my-tournaments__name">{{ tournament.tournament }}</h2>
+
+          @if (tournament.nominations.length) {
+            <div class="my-tournaments__nominations">
+              @for (nomination of tournament.nominations; track nomination) {
+                <span class="my-tournaments__nomination">{{ nomination }}</span>
+              }
+            </div>
+          } @else {
+            <p class="my-tournaments__hint">Номинации не указаны.</p>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="my-tournaments__hint">Вы пока не зарегистрированы ни на один турнир.</p>
+  }
+</section>

@@ -8,7 +8,7 @@
     "format:check": "prettier --check .",
     "lint": "ng lint",
     "ng": "ng",
-    "start": "ng serve",
+    "start": "node --env-file=.env proxy.conf.mjs && ng serve",
     "test": "ng test",
     "watch": "ng build --watch --configuration development"
   },

@@ -14,6 +14,7 @@ import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
   AuthService,
+  NominationApiService,
   RegistrationApiService,
   TournamentApiService,
   getApiErrorMessage,
@@ -37,6 +38,7 @@ import { isRegistrationOpen } from '../utils';
 })
 export class RegistrationApplyComponent {
   readonly #tournamentService = inject(TournamentApiService);
+  readonly #nominationService = inject(NominationApiService);
   readonly #registrationService = inject(RegistrationApiService);
   readonly #authService = inject(AuthService);
   readonly #router = inject(Router);
@@ -59,7 +61,7 @@ export class RegistrationApplyComponent {
     { initialValue: this.#authService.isAuth() ? undefined : null },
   );
 
-  readonly #selectedNominationIds = signal<string[]>([]);
+  readonly #selectedNominationNames = signal<string[]>([]);
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly isAuth = this.#authService.isAuth;
@@ -84,14 +86,24 @@ export class RegistrationApplyComponent {
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
+  constructor() {
+    this.#nominationService
+      .getAll()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+  }
+
   protected isNominationSelected(id: string): boolean {
-    return this.#selectedNominationIds().includes(id);
+    return this.#selectedNominationNames().includes(id);
   }
 
   protected toggleNomination(id: string): void {
-    const selected = this.#selectedNominationIds();
+    const selected = this.#selectedNominationNames();
 
-    this.#selectedNominationIds.set(
+    this.#selectedNominationNames.set(
       selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
     );
     this.errorMessage.set(null);
@@ -107,7 +119,10 @@ export class RegistrationApplyComponent {
       return;
     }
 
-    const nominationIds = this.#selectedNominationIds();
+    const nominationNames = this.#selectedNominationNames();
+    const nominationIds = this.#nominationService
+      .nominationsEntities()
+      .filter((el) => nominationNames.includes(el.name));
 
     if (!nominationIds.length) {
       this.errorMessage.set('Выберите хотя бы одну номинацию');
@@ -118,10 +133,10 @@ export class RegistrationApplyComponent {
     this.errorMessage.set(null);
 
     forkJoin(
-      nominationIds.map((nominationId) =>
+      nominationIds.map((nomination) =>
         this.#registrationService.registerUser({
           tournament_id: tournamentId,
-          nomination_id: nominationId,
+          nomination_id: nomination.id,
           user_id: user.id,
         }),
       ),

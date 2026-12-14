@@ -12,6 +12,7 @@ import { catchError, of } from 'rxjs';
 import { AuthService } from '@ural-sword/modules';
 
 import { AUTH_ROUTING_BASE } from '../../auth/consts';
+import { MY_TOURNAMENTS_BASE } from '../../my-tournaments/consts';
 import { NOMINATION_BASE } from '../../nomination/consts';
 import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
 import { HOME_ROUTE, LANDING_URL } from '../consts';
@@ -35,6 +36,7 @@ export class HeaderComponent {
   protected readonly AUTH_URL = AUTH_ROUTING_BASE;
   protected readonly CREATE_TOURNAMENT_URL = `/${TOURNAMENT_BASE}/${TOURNAMENT_ROUTING_LINKS.CREATE}`;
   protected readonly NOMINATIONS_URL = `/${NOMINATION_BASE}`;
+  protected readonly MY_TOURNAMENTS_URL = `/${MY_TOURNAMENTS_BASE}`;
 
   constructor() {
     afterNextRender(() => {

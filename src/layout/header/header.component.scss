@@ -68,15 +68,22 @@
   }
 
   @include bp.mobile {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-height);
     padding-right: 16px;
+    padding-bottom: 8px;
     padding-left: 16px;
     gap: 8px;
+    row-gap: 4px;
 
     &__logo {
       font-size: 18px;
     }
 
     &__nav {
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
     }
 

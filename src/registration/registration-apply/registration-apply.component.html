@@ -54,12 +54,12 @@
           </p>
 
           <div class="registration-apply__nominations">
-            @for (nomination of nominations(); track nomination.id) {
+            @for (nomination of nominations(); track nomination.name) {
               <label class="registration-apply__nomination">
                 <input
                   type="checkbox"
-                  [checked]="isNominationSelected(nomination.id)"
-                  (change)="toggleNomination(nomination.id)"
+                  [checked]="isNominationSelected(nomination.name)"
+                  (change)="toggleNomination(nomination.name)"
                 />
                 <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
                 <span class="registration-apply__nomination-meta">

@@ -1,0 +1,64 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, take } from 'rxjs';
+
+import { NominationApiService, getApiErrorMessage } from '@ural-sword/modules';
+
+import { GENDER_LABELS } from '../../registration/consts';
+import { NOMINATION_LOAD_ERROR_FALLBACK } from '../consts';
+import { NominationCreateModalComponent } from '../nomination-create-modal';
+
+@Component({
+  selector: 'app-nomination-page',
+  imports: [NominationCreateModalComponent],
+  templateUrl: './nomination-page.component.html',
+  styleUrl: './nomination-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NominationPageComponent {
+  readonly #nominationService = inject(NominationApiService);
+  readonly #destroyRef = inject(DestroyRef);
+
+  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly nominations = this.#nominationService.nominationsEntities;
+  protected readonly isLoading = signal(true);
+  protected readonly isCreateOpen = signal(false);
+  protected readonly loadErrorMessage = signal<string | null>(null);
+  protected readonly successMessage = signal<string | null>(null);
+
+  constructor() {
+    this.#loadNominations();
+  }
+
+  protected openCreate(): void {
+    this.successMessage.set(null);
+    this.isCreateOpen.set(true);
+  }
+
+  protected closeCreate(): void {
+    this.isCreateOpen.set(false);
+  }
+
+  protected onCreated(): void {
+    this.isCreateOpen.set(false);
+    this.successMessage.set('Номинация создана');
+    this.#loadNominations();
+  }
+
+  #loadNominations(): void {
+    this.isLoading.set(true);
+    this.loadErrorMessage.set(null);
+
+    this.#nominationService
+      .getAll()
+      .pipe(
+        take(1),
+        finalize(() => this.isLoading.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe({
+        error: (error: unknown) =>
+          this.loadErrorMessage.set(getApiErrorMessage(error, NOMINATION_LOAD_ERROR_FALLBACK)),
+      });
+  }
+}

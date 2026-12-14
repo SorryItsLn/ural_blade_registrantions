@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { finalize, switchMap, take } from 'rxjs';
+import { catchError, finalize, of, switchMap, take } from 'rxjs';
 
 import {
   AuthService,
@@ -129,6 +129,7 @@ export class AuthRegistrationComponent {
         switchMap(() =>
           this.#authService.login({ username: model.username, password: model.password }),
         ),
+        switchMap(() => this.#authService.loadUser().pipe(catchError(() => of(null)))),
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),

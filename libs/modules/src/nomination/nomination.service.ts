@@ -1,13 +1,14 @@
 import { Service, inject } from '@angular/core';
 import { patchState, signalStore, type } from '@ngrx/signals';
-import { entityConfig, setEntity, withEntities } from '@ngrx/signals/entities';
-import { Observable, tap } from 'rxjs';
+import { entityConfig, setEntities, setEntity, withEntities } from '@ngrx/signals/entities';
+import { Observable, map, tap } from 'rxjs';
 
 import { ApiGateway } from '@ural-sword/core';
 
 import {
   CreateNominationRequest,
   CreateNominationResponse,
+  GetAllNominationsResponse,
   GetNominationResponse,
   Nomination,
   UpdateNominationRequest,
@@ -32,10 +33,24 @@ export class NominationApiService extends signalStore(
     return this.#apiGateway
       .get<GetNominationResponse>(`${this.#baseUrl}/`, { queryParams: { key } })
       .pipe(
+        map(({ status, nomination }) => ({
+          status,
+          nomination: nomination ? normalizeNomination(nomination) : null,
+        })),
         tap(({ nomination }) => {
           if (nomination) patchState(this, setEntity(nomination, nominationEntityConfig));
         }),
       );
+  }
+
+  getAll(): Observable<GetAllNominationsResponse> {
+    return this.#apiGateway.get<GetAllNominationsResponse>(`${this.#baseUrl}/get_all`).pipe(
+      map(({ status, nominations }) => ({
+        status,
+        nominations: nominations.map(normalizeNomination),
+      })),
+      tap(({ nominations }) => patchState(this, setEntities(nominations, nominationEntityConfig))),
+    );
   }
 
   create(request: CreateNominationRequest): Observable<CreateNominationResponse> {
@@ -54,4 +69,8 @@ export class NominationApiService extends signalStore(
       { queryParams: { key } },
     );
   }
+}
+
+function normalizeNomination(nomination: Nomination): Nomination {
+  return { ...nomination, mass: nomination.mass ?? null };
 }

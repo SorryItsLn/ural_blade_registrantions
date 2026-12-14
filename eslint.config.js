@@ -20,6 +20,8 @@ module.exports = defineConfig([
   { ignores: ['dist', '.angular', 'coverage'] },
   {
     files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { '@angular-eslint': angular.tsPlugin, '@typescript-eslint': tseslint.plugin },
     processor: angular.processInlineTemplates,
     rules: {
       '@angular-eslint/directive-selector': [
@@ -31,6 +33,7 @@ module.exports = defineConfig([
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/explicit-function-return-type': [
         'error',
         { allowExpressions: true, allowTypedFunctionExpressions: true },
@@ -70,10 +73,7 @@ module.exports = defineConfig([
     files: ['libs/core/**/*.ts'],
     rules: restrictImports([['@ural-sword/modules', '@ural-sword/shared-ui', '**/src/app/**']]),
   },
-  {
-    files: ['libs/modules/**/*.ts'],
-    rules: restrictImports([['@ural-sword/shared-ui', '**/src/app/**']]),
-  },
+  { files: ['libs/modules/**/*.ts'], rules: restrictImports([['**/src/app/**']]) },
   { files: ['libs/shared-ui/**/*.ts'], rules: restrictImports([['@ural-sword/modules']]) },
   { files: ['src/**/*.ts'], rules: restrictImports([['@ural-sword/core']]) },
   {

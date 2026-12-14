@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { finalize, take } from 'rxjs';
+import { catchError, finalize, of, switchMap, take } from 'rxjs';
 
 import { AuthService, getApiErrorMessage } from '@ural-sword/modules';
 
@@ -58,6 +58,7 @@ export class AuthComponent {
     this.#authService
       .login({ username: email, password })
       .pipe(
+        switchMap(() => this.#authService.loadUser().pipe(catchError(() => of(null)))),
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),

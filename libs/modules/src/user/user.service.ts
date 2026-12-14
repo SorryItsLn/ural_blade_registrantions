@@ -36,6 +36,10 @@ export class UserApiService extends signalStore(
     );
   }
 
+  clearMe(): void {
+    patchState(this, { userMe: null });
+  }
+
   create(request: CreateUserRequest): Observable<CreateUserResponse> {
     return this.#apiGateway.post<CreateUserResponse>(`${this.#baseUrl}/create`, { ...request });
   }

@@ -6,9 +6,9 @@
 
 ## Структура
 
-- `src/` — приложение. Фичи: `registration`, плюс `layout` и `not-found`.
+- `src/` — приложение. Фичи: `registration`, `auth`, `nomination`, `tournament`, плюс `layout` и `not-found`.
 - `libs/core` (`@ural-sword/core`) — инфраструктура: `ApiGateway`, `CookieService`, `LocalStorageService`, утилиты стора, общие типы (`Paginated`, `ApiErrorResponse`), type-guard'ы.
-- `libs/modules` (`@ural-sword/modules`) — доменные API-сервисы и типы: `tournament` (турнир, номинации), `registration`, `common` (`getApiErrorMessage`).
+- `libs/modules` (`@ural-sword/modules`) — доменные API-сервисы и типы: `tournament` (турнир, номинации), `registration`, `auth`, `user`, `team`, `common` (`getApiErrorMessage`).
 - `libs/shared-ui` (`@ural-sword/shared-ui`) — переиспользуемые UI-утилиты (`FormControlWrapper`).
 - `styles/` — глобальные стили, токены (`variables.scss`), миксины (`styles/mixins` подключены через `includePaths`).
 - Границы слоёв проверяет eslint (`no-restricted-imports`): `core` ни от кого не зависит, `modules` — только от `core`, приложение — только от `modules` и `shared-ui`.
@@ -16,7 +16,7 @@
 ## Именование
 
 - Домены и фичи — в **единственном числе**: `tournament`, `registration`.
-- Папка компонента совпадает с именем файла: `registration-form/registration-form.component.ts` → `RegistrationFormComponent`, селектор `app-registration-form` (в `libs` префикс `lib`).
+- Папка компонента совпадает с именем файла: `registration-list/registration-list.component.ts` → `RegistrationListComponent`, селектор `app-registration-list`.
 - Файлы: `*.component.ts`, `*.service.ts`, `*.guard.ts`, `*.routes.ts`, `*.const.ts`, `*.type.ts`, `*.spec.ts`.
 - В каждой папке есть `index.ts`, импорты идут через barrel.
 - Константы — `UPPER_SNAKE_CASE`, в том числе поля компонента для шаблона (`protected readonly HOME_ROUTE`).
@@ -33,7 +33,7 @@ registration/
 ```
 
 - API-сервис называется `<Domain>ApiService`, декоратор — `@Service()`, а не `@Injectable`.
-- Сервис, который хранит данные, наследуется от `signalStore({ protectedState: false }, ...)`. Коллекции — `withEntities` + `entityConfig`, данные складываются через `updateStoreEntity` / `updateStoreEntities` из `@ural-sword/core`.
+- Сервис, который хранит данные, наследуется от `signalStore({ protectedState: false }, ...)`. Коллекции — `withEntities` + `entityConfig`, данные складываются через `patchState` и `setEntity` / `setEntities` из `@ngrx/signals/entities`.
 - Запросы к бэкенду — только через `ApiGateway`, путь от `readonly #baseUrl = '<controller>'`: `` `${this.#baseUrl}/GetById/${id}` ``.
 - Типы: `<Action><Entity>Request` / `Response` / `Query`. Методы возвращают `Observable<...Response>`.
 - id типизируются через сущность: `getById(id: Registration['id'])`.
@@ -43,8 +43,10 @@ registration/
 ```
 registration/
   consts/                 registration-routing.const.ts, registration.const.ts + index.ts
-  registration-form/      registration-form.component.{ts,html,scss,spec.ts} + index.ts
-  registration-success/
+  registration-list/      registration-list.component.{ts,html,scss} + index.ts
+  registration-apply/     registration-apply.component.{ts,html,scss,spec.ts} + index.ts
+  registration-success/   registration-success.component.{ts,html,scss,spec.ts} + index.ts
+  utils/                  registration.util.ts + index.ts
   registration.routes.ts  export const registrationRoutes: Routes
   index.ts
 ```

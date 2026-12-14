@@ -10,16 +10,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { Observable, catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
   AuthService,
-  Nomination,
-  NominationApiService,
   RegistrationApiService,
-  Tournament,
   TournamentApiService,
-  UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
 
@@ -32,8 +28,6 @@ import {
 } from '../consts';
 import { isRegistrationOpen } from '../utils';
 
-type TournamentWithNominations = { tournament: Tournament; nominations: Nomination[] };
-
 @Component({
   selector: 'app-registration-apply',
   imports: [DatePipe, RouterLink],
@@ -43,9 +37,7 @@ type TournamentWithNominations = { tournament: Tournament; nominations: Nominati
 })
 export class RegistrationApplyComponent {
   readonly #tournamentService = inject(TournamentApiService);
-  readonly #nominationService = inject(NominationApiService);
   readonly #registrationService = inject(RegistrationApiService);
-  readonly #userService = inject(UserApiService);
   readonly #authService = inject(AuthService);
   readonly #router = inject(Router);
   readonly #destroyRef = inject(DestroyRef);
@@ -56,19 +48,18 @@ export class RegistrationApplyComponent {
     toObservable(this.tournamentId).pipe(
       switchMap((id) => (id ? this.#tournamentService.getByKey(id) : of(null))),
       map((response) => response?.tournament ?? null),
-      switchMap((tournament) => (tournament ? this.#attachNominations(tournament) : of(null))),
       catchError(() => of(null)),
     ),
   );
 
   readonly #user = toSignal(
     this.#authService.isAuth() ?
-      this.#userService.getMe().pipe(catchError(() => of(null)))
+      this.#authService.loadUser().pipe(catchError(() => of(null)))
     : of(null),
     { initialValue: this.#authService.isAuth() ? undefined : null },
   );
 
-  readonly #selectedNominationIds = signal<Nomination['id'][]>([]);
+  readonly #selectedNominationIds = signal<string[]>([]);
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly isAuth = this.#authService.isAuth;
@@ -77,8 +68,10 @@ export class RegistrationApplyComponent {
   protected readonly AUTH_REGISTRATION_URL = `/${AUTH_ROUTING_BASE}/${AUTH_ROUTING_LINKS.REGISTRATION}`;
   protected readonly RETURN_URL = this.#router.url;
 
-  protected readonly tournament = computed(() => this.#tournamentData()?.tournament ?? null);
-  protected readonly nominations = computed(() => this.#tournamentData()?.nominations ?? []);
+  protected readonly tournament = computed(() => this.#tournamentData() ?? null);
+  protected readonly nominations = computed(() => {
+    return this.tournament()?.nominations ?? [];
+  });
   protected readonly user = computed(() => this.#user() ?? null);
   protected readonly isLoading = computed(
     () => this.#tournamentData() === undefined || (this.isAuth() && this.#user() === undefined),
@@ -91,11 +84,11 @@ export class RegistrationApplyComponent {
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
-  protected isNominationSelected(id: Nomination['id']): boolean {
+  protected isNominationSelected(id: string): boolean {
     return this.#selectedNominationIds().includes(id);
   }
 
-  protected toggleNomination(id: Nomination['id']): void {
+  protected toggleNomination(id: string): void {
     const selected = this.#selectedNominationIds();
 
     this.#selectedNominationIds.set(
@@ -107,10 +100,10 @@ export class RegistrationApplyComponent {
   protected onSubmit(event: Event): void {
     event.preventDefault();
 
-    const tournament = this.tournament();
+    const tournamentId = this.tournamentId();
     const user = this.user();
 
-    if (!tournament || !user || this.isSubmitting()) {
+    if (!tournamentId || !user || this.isSubmitting()) {
       return;
     }
 
@@ -127,7 +120,7 @@ export class RegistrationApplyComponent {
     forkJoin(
       nominationIds.map((nominationId) =>
         this.#registrationService.registerUser({
-          tournament_id: tournament.id,
+          tournament_id: tournamentId,
           nomination_id: nominationId,
           user_id: user.id,
         }),
@@ -146,25 +139,5 @@ export class RegistrationApplyComponent {
         error: (error: unknown) =>
           this.errorMessage.set(getApiErrorMessage(error, REGISTRATION_ERROR_FALLBACK)),
       });
-  }
-
-  #attachNominations(tournament: Tournament): Observable<TournamentWithNominations> {
-    if (!tournament.nominations.length) {
-      return of({ tournament, nominations: [] });
-    }
-
-    return forkJoin(
-      tournament.nominations.map((key) =>
-        this.#nominationService.getByKey(key).pipe(
-          map(({ nomination }) => nomination),
-          catchError(() => of(null)),
-        ),
-      ),
-    ).pipe(
-      map((nominations) => ({
-        tournament,
-        nominations: nominations.filter((item): item is Nomination => !!item),
-      })),
-    );
   }
 }

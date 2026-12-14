@@ -1,0 +1,116 @@
+@use 'breakpoints' as bp;
+@use 'mixins';
+@use 'typography';
+
+.tournament-edit-modal {
+  &__backdrop {
+    display: flex;
+    z-index: 100;
+    position: fixed;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  &__dialog {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    overflow-y: auto;
+    gap: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+
+    @include bp.mobile {
+      padding: 20px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @include bp.mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    @include typography.form_label;
+  }
+
+  &__input {
+    @include mixins.field;
+
+    background-color: var(--bg);
+  }
+
+  &__error {
+    color: var(--error);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__submit {
+    @include mixins.button_primary;
+
+    width: 100%;
+  }
+
+  &__secondary {
+    @include mixins.button_secondary;
+
+    width: 100%;
+  }
+}

@@ -16,15 +16,15 @@ export type Tournament = {
   date_start_registration: string;
   date_finish_registration: string;
   contact_administrator: string;
-  nominations: Nomination['id'][];
+  nominations: Nomination[];
   users: User['id'][];
   teams: Team['id'][];
   avatar_photo: string;
 };
 
-export type CreateTournamentRequest = Omit<Tournament, 'id'>;
+export type CreateTournamentRequest = Omit<Tournament, 'id' | 'nominations' | 'users' | 'teams'>;
 
-export type CreateTournamentResponse = ApiStatusResponse;
+export type CreateTournamentResponse = ApiStatusResponse & { key: string };
 
 export type UpdateTournamentRequest = CreateTournamentRequest;
 

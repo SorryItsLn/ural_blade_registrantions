@@ -2,15 +2,17 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { finalize, take } from 'rxjs';
+import { catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
 
 import {
   CreateTournamentRequest,
+  NominationApiService,
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
 
 import { HOME_ROUTE } from '../../layout/consts';
+import { GENDER_LABELS } from '../../registration/consts';
 import { TOURNAMENT_CREATE_ERROR_FALLBACK } from '../consts';
 
 type TournamentCreateModel = {
@@ -46,14 +48,19 @@ const createEmptyTournament = (): TournamentCreateModel => ({
 })
 export class TournamentCreateComponent {
   readonly #tournamentService = inject(TournamentApiService);
+  readonly #nominationService = inject(NominationApiService);
   readonly #destroyRef = inject(DestroyRef);
 
   readonly #model = signal<TournamentCreateModel>(createEmptyTournament());
 
   protected readonly HOME_ROUTE = HOME_ROUTE;
+  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly nominations = this.#nominationService.nominationsEntities;
   protected readonly isSubmitting = signal(false);
   protected readonly isCreated = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly selectedNominationIds = signal<string[]>([]);
+
   protected readonly tournamentForm = form(this.#model, (path) => {
     required(path.name, { message: 'Укажите название' });
     minLength(path.name, 3, { message: 'Минимум 3 символа' });
@@ -111,6 +118,28 @@ export class TournamentCreateComponent {
     });
   });
 
+  constructor() {
+    this.#nominationService
+      .getAll()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+  }
+
+  protected isNominationSelected(id: string): boolean {
+    return this.selectedNominationIds().includes(id);
+  }
+
+  protected toggleNomination(id: string): void {
+    const selected = this.selectedNominationIds();
+
+    this.selectedNominationIds.set(
+      selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+    );
+  }
+
   protected onSubmit(event: Event): void {
     event.preventDefault();
 
@@ -136,9 +165,6 @@ export class TournamentCreateComponent {
       date_start_registration: model.date_start_registration,
       date_finish_registration: model.date_finish_registration,
       contact_administrator: model.contact_administrator.trim(),
-      nominations: [],
-      users: [],
-      teams: [],
       avatar_photo: '',
     };
 
@@ -148,6 +174,15 @@ export class TournamentCreateComponent {
     this.#tournamentService
       .create(request)
       .pipe(
+        switchMap((response) => {
+          const addNomination$ = this.selectedNominationIds().map((nominationId) =>
+            this.#tournamentService.addNomination({
+              tournament_id: response.key,
+              nomination_id: nominationId,
+            }),
+          );
+          return addNomination$.length ? combineLatest(addNomination$) : of(null);
+        }),
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),
@@ -162,6 +197,7 @@ export class TournamentCreateComponent {
   protected resetForm(): void {
     this.#model.set(createEmptyTournament());
     this.tournamentForm().reset();
+    this.selectedNominationIds.set([]);
     this.errorMessage.set(null);
   }
 

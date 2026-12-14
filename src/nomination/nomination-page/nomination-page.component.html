@@ -1,0 +1,47 @@
+<section class="nomination-page">
+  <div class="nomination-page__header">
+    <div>
+      <h1 class="nomination-page__title">Номинации</h1>
+      <p class="nomination-page__hint">Просмотр и создание номинаций турниров.</p>
+    </div>
+
+    <button class="nomination-page__create" type="button" (click)="openCreate()">
+      Создать номинацию
+    </button>
+  </div>
+
+  @if (successMessage(); as message) {
+    <p class="nomination-page__success">{{ message }}</p>
+  }
+
+  <section class="nomination-page__list-section">
+    <h2 class="nomination-page__section-title">Все номинации</h2>
+
+    @if (isLoading()) {
+      <p class="nomination-page__hint">Загрузка…</p>
+    } @else if (loadErrorMessage(); as message) {
+      <p class="nomination-page__error">{{ message }}</p>
+    } @else if (nominations().length) {
+      <div class="nomination-page__list">
+        @for (nomination of nominations(); track nomination.id) {
+          <article class="nomination-page__card">
+            <div class="nomination-page__card-header">
+              <h3 class="nomination-page__card-title">{{ nomination.name }}</h3>
+              <span class="nomination-page__badge">{{ GENDER_LABELS[nomination.gender] }}</span>
+            </div>
+
+            @if (nomination.mass) {
+              <span class="nomination-page__badge">Массовая</span>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="nomination-page__hint">Пока нет номинаций. Создайте первую.</p>
+    }
+  </section>
+
+  @if (isCreateOpen()) {
+    <app-nomination-create-modal (closed)="closeCreate()" (created)="onCreated()" />
+  }
+</section>

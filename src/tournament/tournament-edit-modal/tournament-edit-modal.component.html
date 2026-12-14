@@ -1,0 +1,175 @@
+<div
+  class="tournament-edit-modal__backdrop"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <div
+    aria-labelledby="tournament-edit-title"
+    aria-modal="true"
+    class="tournament-edit-modal__dialog"
+    role="dialog"
+  >
+    <div class="tournament-edit-modal__header">
+      <h2 class="tournament-edit-modal__title" id="tournament-edit-title">Редактировать турнир</h2>
+      <button
+        aria-label="Закрыть"
+        class="tournament-edit-modal__close"
+        type="button"
+        (click)="close()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form class="tournament-edit-modal__form" (submit)="onSubmit($event)">
+      <div class="tournament-edit-modal__row">
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Название</span>
+          <input class="tournament-edit-modal__input" [formField]="tournamentForm.name" />
+          @if (tournamentForm.name().touched() && tournamentForm.name().invalid()) {
+            @for (error of tournamentForm.name().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Город</span>
+          <input class="tournament-edit-modal__input" [formField]="tournamentForm.city" />
+          @if (tournamentForm.city().touched() && tournamentForm.city().invalid()) {
+            @for (error of tournamentForm.city().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+      </div>
+
+      <div class="tournament-edit-modal__row">
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Дата начала</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="date"
+            [formField]="tournamentForm.date_start"
+          />
+          @if (tournamentForm.date_start().touched() && tournamentForm.date_start().invalid()) {
+            @for (error of tournamentForm.date_start().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Дата окончания</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="date"
+            [formField]="tournamentForm.date_finish"
+          />
+          @if (tournamentForm.date_finish().touched() && tournamentForm.date_finish().invalid()) {
+            @for (error of tournamentForm.date_finish().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+      </div>
+
+      <div class="tournament-edit-modal__row">
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Время начала</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="time"
+            [formField]="tournamentForm.time_start"
+          />
+          @if (tournamentForm.time_start().touched() && tournamentForm.time_start().invalid()) {
+            @for (error of tournamentForm.time_start().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Время окончания</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="time"
+            [formField]="tournamentForm.time_finish"
+          />
+          @if (tournamentForm.time_finish().touched() && tournamentForm.time_finish().invalid()) {
+            @for (error of tournamentForm.time_finish().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+      </div>
+
+      <div class="tournament-edit-modal__row">
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Начало регистрации</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="date"
+            [formField]="tournamentForm.date_start_registration"
+          />
+          @if (
+            tournamentForm.date_start_registration().touched() &&
+            tournamentForm.date_start_registration().invalid()
+          ) {
+            @for (error of tournamentForm.date_start_registration().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+
+        <label class="tournament-edit-modal__field">
+          <span class="tournament-edit-modal__label">Конец регистрации</span>
+          <input
+            class="tournament-edit-modal__input"
+            type="date"
+            [formField]="tournamentForm.date_finish_registration"
+          />
+          @if (
+            tournamentForm.date_finish_registration().touched() &&
+            tournamentForm.date_finish_registration().invalid()
+          ) {
+            @for (error of tournamentForm.date_finish_registration().errors(); track error.kind) {
+              <span class="tournament-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+      </div>
+
+      <label class="tournament-edit-modal__field">
+        <span class="tournament-edit-modal__label">Контакт администратора</span>
+        <input
+          class="tournament-edit-modal__input"
+          type="tel"
+          [formField]="tournamentForm.contact_administrator"
+        />
+        @if (
+          tournamentForm.contact_administrator().touched() &&
+          tournamentForm.contact_administrator().invalid()
+        ) {
+          @for (error of tournamentForm.contact_administrator().errors(); track error.kind) {
+            <span class="tournament-edit-modal__error">{{ error.message }}</span>
+          }
+        }
+      </label>
+
+      @if (errorMessage(); as message) {
+        <p class="tournament-edit-modal__error">{{ message }}</p>
+      }
+
+      <div class="tournament-edit-modal__actions">
+        <button class="tournament-edit-modal__submit" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Сохраняем…' : 'Сохранить' }}
+        </button>
+        <button class="tournament-edit-modal__secondary" type="button" (click)="close()">
+          Отмена
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

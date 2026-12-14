@@ -1,0 +1,67 @@
+<div
+  class="nomination-create-modal__backdrop"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <div
+    aria-labelledby="nomination-create-title"
+    aria-modal="true"
+    class="nomination-create-modal__dialog"
+    role="dialog"
+  >
+    <div class="nomination-create-modal__header">
+      <h2 class="nomination-create-modal__title" id="nomination-create-title">Новая номинация</h2>
+      <button
+        aria-label="Закрыть"
+        class="nomination-create-modal__close"
+        type="button"
+        (click)="close()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form class="nomination-create-modal__form" (submit)="onSubmit($event)">
+      <label class="nomination-create-modal__field">
+        <span class="nomination-create-modal__label">Название</span>
+        <input class="nomination-create-modal__input" [formField]="nominationForm.name" />
+        @if (nominationForm.name().touched() && nominationForm.name().invalid()) {
+          @for (error of nominationForm.name().errors(); track error.kind) {
+            <span class="nomination-create-modal__error">{{ error.message }}</span>
+          }
+        }
+      </label>
+
+      <label class="nomination-create-modal__field">
+        <span class="nomination-create-modal__label">Массовая номинация</span>
+        <input type="checkbox" [formField]="nominationForm.mass" />
+      </label>
+
+      <fieldset class="nomination-create-modal__group">
+        <legend class="nomination-create-modal__label">Пол</legend>
+        <div class="nomination-create-modal__options">
+          @for (gender of GENDERS; track gender) {
+            <label class="nomination-create-modal__option">
+              <input type="radio" [formField]="nominationForm.gender" [value]="gender" />
+              {{ GENDER_LABELS[gender] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (errorMessage(); as message) {
+        <p class="nomination-create-modal__error">{{ message }}</p>
+      }
+
+      <div class="nomination-create-modal__actions">
+        <button class="nomination-create-modal__submit" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Создаём…' : 'Создать номинацию' }}
+        </button>
+        <button class="nomination-create-modal__secondary" type="button" (click)="close()">
+          Отмена
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

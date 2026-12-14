@@ -70,13 +70,14 @@
   @include bp.mobile {
     padding-right: 16px;
     padding-left: 16px;
+    gap: 8px;
 
     &__logo {
-      font-size: 20px;
+      font-size: 18px;
     }
 
     &__nav {
-      gap: 12px;
+      gap: 8px;
     }
 
     &__link_about,

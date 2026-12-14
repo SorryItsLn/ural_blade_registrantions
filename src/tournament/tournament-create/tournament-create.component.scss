@@ -11,12 +11,6 @@
   border-radius: var(--radius-lg);
   background-color: var(--surface);
 
-  @include bp.mobile {
-    margin-top: 16px;
-    padding: 20px;
-    border-radius: var(--radius);
-  }
-
   &__title {
     @include typography.title_h2;
   }
@@ -53,10 +47,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-
-    @include bp.mobile {
-      grid-template-columns: 1fr;
-    }
   }
 
   &__field {
@@ -73,27 +63,56 @@
     @include mixins.field;
 
     background-color: var(--bg);
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &::placeholder {
-      color: var(--text-faint);
-    }
 
     &:focus {
       box-shadow: 0 0 0 3px var(--primary-light);
     }
 
-    &:disabled {
-      background-color: var(--surface-alt);
-      color: var(--text-faint);
-      cursor: default;
-    }
-
     &.ng-invalid.ng-touched {
       border-color: var(--error);
     }
+  }
+
+  &__nominations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  &__nomination {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+    font-size: 15px;
+    cursor: pointer;
+
+    input {
+      flex-shrink: 0;
+      accent-color: var(--primary);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__nomination-name {
+    flex: 1;
+  }
+
+  &__nomination-meta {
+    color: var(--text-muted);
+    font-size: 13px;
   }
 
   &__error {
@@ -121,5 +140,16 @@
     @include mixins.button_secondary;
 
     width: 100%;
+  }
+
+  @include bp.mobile {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: var(--radius);
+
+    &__row,
+    &__nominations {
+      grid-template-columns: 1fr;
+    }
   }
 }

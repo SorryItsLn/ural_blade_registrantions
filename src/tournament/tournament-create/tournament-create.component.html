@@ -143,6 +143,28 @@
       </div>
 
       <div class="tournament-create__section">
+        <h2 class="tournament-create__section-title">Номинации</h2>
+
+        <div class="tournament-create__nominations">
+          @for (nomination of nominations(); track nomination.id) {
+            <label class="tournament-create__nomination">
+              <input
+                type="checkbox"
+                [checked]="isNominationSelected(nomination.id)"
+                (change)="toggleNomination(nomination.id)"
+              />
+              <span class="tournament-create__nomination-name">{{ nomination.name }}</span>
+              <span class="tournament-create__nomination-meta">
+                {{ GENDER_LABELS[nomination.gender] }}
+              </span>
+            </label>
+          } @empty {
+            <p class="tournament-create__hint">Номинации пока не созданы.</p>
+          }
+        </div>
+      </div>
+
+      <div class="tournament-create__section">
         <h2 class="tournament-create__section-title">Организатор</h2>
 
         <label class="tournament-create__field">

@@ -2,6 +2,10 @@
   <h1 class="registration-list__title">Турниры</h1>
   <p class="registration-list__hint">Выберите турнир и отправьте заявку на участие.</p>
 
+  @if (updateSuccessMessage(); as message) {
+    <p class="registration-list__success">{{ message }}</p>
+  }
+
   @if (isLoading()) {
     <p class="registration-list__hint">Загрузка…</p>
   } @else if (tournaments().length) {
@@ -12,14 +16,40 @@
         <article class="registration-list__card">
           <div class="registration-list__header">
             <h2 class="registration-list__name">{{ tournament.name }}</h2>
-            <span
-              class="registration-list__status"
-              [class.registration-list__status_closed]="status === 'closed'"
-              [class.registration-list__status_open]="status === 'open'"
-              [class.registration-list__status_upcoming]="status === 'upcoming'"
-            >
-              {{ REGISTRATION_STATUS_LABELS[status] }}
-            </span>
+            <div class="registration-list__header-actions">
+              <span
+                class="registration-list__status"
+                [class.registration-list__status_closed]="status === 'closed'"
+                [class.registration-list__status_open]="status === 'open'"
+                [class.registration-list__status_upcoming]="status === 'upcoming'"
+              >
+                {{ REGISTRATION_STATUS_LABELS[status] }}
+              </span>
+
+              @if (isAdmin()) {
+                <button
+                  aria-label="Редактировать турнир"
+                  class="registration-list__edit"
+                  type="button"
+                  (click)="openEdit(tournament)"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="16"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </button>
+              }
+            </div>
           </div>
 
           <p class="registration-list__meta">
@@ -50,5 +80,13 @@
     </div>
   } @else {
     <p class="registration-list__hint">Пока нет актуальных турниров.</p>
+  }
+
+  @if (editingTournament(); as tournament) {
+    <app-tournament-edit-modal
+      [tournament]="tournament"
+      (closed)="closeEdit()"
+      (updated)="onUpdated()"
+    />
   }
 </section>

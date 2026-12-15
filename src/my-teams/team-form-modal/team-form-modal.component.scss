@@ -2,7 +2,7 @@
 @use 'mixins';
 @use 'typography';
 
-.team-edit-modal {
+.team-form-modal {
   &__backdrop {
     display: flex;
     z-index: 100;

@@ -75,7 +75,9 @@
                       >
                         <option value="">Выберите команду</option>
                         @for (team of captainTeams(); track team.id) {
-                          <option [value]="team.id">{{ team.name }}</option>
+                          <option [selected]="team.id === selectedTeamId()" [value]="team.id">
+                            {{ team.name }}
+                          </option>
                         }
                       </select>
                     </label>
@@ -83,6 +85,7 @@
                     <button
                       class="registration-apply__secondary registration-apply__team-create"
                       type="button"
+                      (click)="openCreateTeam()"
                     >
                       Создать команду
                     </button>
@@ -128,5 +131,9 @@
     <h1 class="registration-apply__title">Турнир не найден</h1>
     <p class="registration-apply__hint">Возможно, ссылка устарела или турнир был удалён.</p>
     <a class="registration-apply__back" [routerLink]="TOURNAMENTS_URL">К списку турниров</a>
+  }
+
+  @if (isCreateTeamOpen()) {
+    <app-team-form-modal (closed)="closeCreateTeam()" (created)="onTeamCreated()" />
   }
 </section>

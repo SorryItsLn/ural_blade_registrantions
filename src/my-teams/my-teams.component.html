@@ -38,6 +38,6 @@
   }
 
   @if (editingTeam(); as team) {
-    <app-team-edit-modal [team]="team" (closed)="closeEdit()" (updated)="onUpdated()" />
+    <app-team-form-modal [team]="team" (closed)="closeEdit()" (updated)="onUpdated()" />
   }
 </section>

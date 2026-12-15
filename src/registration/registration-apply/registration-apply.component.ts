@@ -22,6 +22,7 @@ import {
 } from '@ural-sword/modules';
 
 import { AUTH_ROUTING_BASE, AUTH_ROUTING_LINKS } from '../../auth/consts';
+import { TeamFormModalComponent } from '../../my-teams/team-form-modal';
 import {
   GENDER_LABELS,
   REGISTRATION_ERROR_FALLBACK,
@@ -32,7 +33,7 @@ import { isRegistrationOpen } from '../utils';
 
 @Component({
   selector: 'app-registration-apply',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TeamFormModalComponent],
   templateUrl: './registration-apply.component.html',
   styleUrl: './registration-apply.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,6 +109,7 @@ export class RegistrationApplyComponent {
 
     return !!tournament && isRegistrationOpen(tournament);
   });
+  protected readonly isCreateTeamOpen = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
@@ -136,6 +138,34 @@ export class RegistrationApplyComponent {
   protected selectTeam(event: Event): void {
     this.selectedTeamId.set((event.target as HTMLSelectElement).value);
     this.errorMessage.set(null);
+  }
+
+  protected openCreateTeam(): void {
+    this.isCreateTeamOpen.set(true);
+  }
+
+  protected closeCreateTeam(): void {
+    this.isCreateTeamOpen.set(false);
+  }
+
+  protected onTeamCreated(): void {
+    this.isCreateTeamOpen.set(false);
+    const existingIds = new Set(this.captainTeams().map((team) => team.id));
+
+    this.#teamService
+      .getAll()
+      .pipe(
+        take(1),
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe(() => {
+        const createdTeam = this.captainTeams().find((team) => !existingIds.has(team.id));
+
+        if (createdTeam) {
+          this.selectedTeamId.set(createdTeam.id);
+        }
+      });
   }
 
   protected onSubmit(event: Event): void {

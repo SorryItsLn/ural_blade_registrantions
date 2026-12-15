@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "ng build",
+    "build": "ng build --base-href /service/",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "ng lint",

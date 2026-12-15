@@ -20,11 +20,11 @@ import {
 
 import { GENDER_LABELS } from '../registration/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ERROR_FALLBACK, MY_TEAMS_ROUTING_LINKS } from './consts';
-import { TeamEditModalComponent } from './team-edit-modal';
+import { TeamFormModalComponent } from './team-form-modal';
 
 @Component({
   selector: 'app-my-teams',
-  imports: [RouterLink, TeamEditModalComponent],
+  imports: [RouterLink, TeamFormModalComponent],
   templateUrl: './my-teams.component.html',
   styleUrl: './my-teams.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

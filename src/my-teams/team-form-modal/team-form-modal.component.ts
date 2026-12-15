@@ -15,18 +15,23 @@ import { FormField, applyEach, form, minLength, required } from '@angular/forms/
 import { finalize, take } from 'rxjs';
 
 import {
+  CreateTeamRequest,
   Fighter,
   Gender,
   Support,
   Team,
   TeamApiService,
-  UpdateTeamRequest,
   getApiErrorMessage,
 } from '@ural-sword/modules';
 import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { GENDERS, GENDER_LABELS } from '../../registration/consts';
-import { TEAM_CAPTAIN_ERROR, TEAM_NOMINATION_TYPES, TEAM_UPDATE_ERROR_FALLBACK } from '../consts';
+import {
+  MY_TEAMS_CREATE_ERROR_FALLBACK,
+  TEAM_CAPTAIN_ERROR,
+  TEAM_NOMINATION_TYPES,
+  TEAM_UPDATE_ERROR_FALLBACK,
+} from '../consts';
 import { getFightersCountError } from '../utils';
 
 type TeamFormModel = {
@@ -37,13 +42,13 @@ type TeamFormModel = {
   supports: Support[];
 };
 
-const createEmptyFighter = (): Fighter => ({
+const createEmptyFighter = (isCaptain = false): Fighter => ({
   full_name: '',
   city: '',
   club: '',
   number: '',
   birth_date: '',
-  is_captain: false,
+  is_captain: isCaptain,
 });
 
 const createEmptySupport = (): Support => ({
@@ -53,35 +58,51 @@ const createEmptySupport = (): Support => ({
   job_title: '',
 });
 
-const toEditModel = (team: Team): TeamFormModel => ({
-  name: team.name,
-  gender: team.gender,
-  nomination_type: team.nomination_type,
-  fighters: (team.fighters ?? []).map((fighter) => ({ ...fighter })),
-  supports: (team.supports ?? []).map((support) => ({ ...support })),
+const createEmptyTeam = (): TeamFormModel => ({
+  name: '',
+  gender: 'male',
+  nomination_type: TEAM_NOMINATION_TYPES[1],
+  fighters: [createEmptyFighter(true)],
+  supports: [],
 });
 
+const toFormModel = (team?: Team): TeamFormModel =>
+  team ?
+    {
+      name: team.name,
+      gender: team.gender,
+      nomination_type: team.nomination_type,
+      fighters: (team.fighters ?? []).map((fighter) => ({ ...fighter })),
+      supports: (team.supports ?? []).map((support) => ({ ...support })),
+    }
+  : createEmptyTeam();
+
 @Component({
-  selector: 'app-team-edit-modal',
+  selector: 'app-team-form-modal',
   imports: [FormField, UiInputComponent],
-  templateUrl: './team-edit-modal.component.html',
-  styleUrl: './team-edit-modal.component.scss',
+  templateUrl: './team-form-modal.component.html',
+  styleUrl: './team-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TeamEditModalComponent {
+export class TeamFormModalComponent {
   readonly #teamService = inject(TeamApiService);
   readonly #destroyRef = inject(DestroyRef);
 
-  readonly team = input.required<Team>();
+  readonly team = input<Team>();
+  readonly created = output<void>();
   readonly updated = output<void>();
   readonly closed = output<void>();
 
-  readonly #model = linkedSignal<TeamFormModel>(() => toEditModel(this.team()));
+  readonly #model = linkedSignal<TeamFormModel>(() => toFormModel(this.team()));
 
   protected readonly GENDERS = GENDERS;
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly NOMINATION_TYPES = TEAM_NOMINATION_TYPES;
   protected readonly CAPTAIN_ERROR = TEAM_CAPTAIN_ERROR;
+  protected readonly isEdit = computed(() => !!this.team());
+  protected readonly title = computed(() =>
+    this.isEdit() ? 'Редактировать команду' : 'Новая команда',
+  );
   protected readonly captainsCount = computed(
     () => this.#model().fighters.filter((fighter) => fighter.is_captain).length,
   );
@@ -89,6 +110,13 @@ export class TeamEditModalComponent {
     getFightersCountError(this.#model().nomination_type, this.#model().fighters.length),
   );
   protected readonly isSubmitting = signal(false);
+  protected readonly submitLabel = computed(() => {
+    if (this.isSubmitting()) {
+      return this.isEdit() ? 'Сохраняем…' : 'Создаём…';
+    }
+
+    return this.isEdit() ? 'Сохранить' : 'Создать команду';
+  });
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly teamForm = form(this.#model, (path) => {
     required(path.name, { message: 'Укажите название команды' });
@@ -203,12 +231,13 @@ export class TeamEditModalComponent {
     }
 
     const team = this.team();
+    const isEdit = !!team;
     const model = this.#model();
-    const request: UpdateTeamRequest = {
+    const request: CreateTeamRequest = {
       name: model.name.trim(),
       gender: model.gender,
       nomination_type: model.nomination_type,
-      avatar_photo: team.avatar_photo,
+      avatar_photo: team?.avatar_photo ?? '',
       fighters: model.fighters.map((fighter) => ({
         ...fighter,
         full_name: fighter.full_name.trim(),
@@ -227,17 +256,24 @@ export class TeamEditModalComponent {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.#teamService
-      .update(team.id, request)
+    const request$ =
+      team ? this.#teamService.update(team.id, request) : this.#teamService.create(request);
+
+    request$
       .pipe(
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe({
-        next: () => this.updated.emit(),
+        next: () => (isEdit ? this.updated.emit() : this.created.emit()),
         error: (error: unknown) =>
-          this.errorMessage.set(getApiErrorMessage(error, TEAM_UPDATE_ERROR_FALLBACK)),
+          this.errorMessage.set(
+            getApiErrorMessage(
+              error,
+              isEdit ? TEAM_UPDATE_ERROR_FALLBACK : MY_TEAMS_CREATE_ERROR_FALLBACK,
+            ),
+          ),
       });
   }
 }

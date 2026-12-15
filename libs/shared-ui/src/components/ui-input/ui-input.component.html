@@ -1,0 +1,14 @@
+<label class="ui-input__field">
+  <span class="ui-input__label">{{ label() }}</span>
+  <input
+    class="ui-input__control"
+    [attr.autocomplete]="autocomplete()"
+    [formField]="field()"
+    [type]="type()"
+  />
+  @if (fieldState().touched() && fieldState().invalid()) {
+    @for (error of fieldState().errors(); track error.kind) {
+      <span class="ui-input__error">{{ error.message }}</span>
+    }
+  }
+</label>

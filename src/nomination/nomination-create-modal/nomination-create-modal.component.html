@@ -23,15 +23,7 @@
     </div>
 
     <form class="nomination-create-modal__form" (submit)="onSubmit($event)">
-      <label class="nomination-create-modal__field">
-        <span class="nomination-create-modal__label">Название</span>
-        <input class="nomination-create-modal__input" [formField]="nominationForm.name" />
-        @if (nominationForm.name().touched() && nominationForm.name().invalid()) {
-          @for (error of nominationForm.name().errors(); track error.kind) {
-            <span class="nomination-create-modal__error">{{ error.message }}</span>
-          }
-        }
-      </label>
+      <lib-input label="Название" [field]="nominationForm.name" />
 
       <div class="nomination-create-modal__options">
         <label class="nomination-create-modal__option">

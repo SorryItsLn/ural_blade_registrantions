@@ -108,6 +108,10 @@
     }
   }
 
+  &__section-footer {
+    display: flex;
+  }
+
   &__member {
     display: flex;
     flex-direction: column;

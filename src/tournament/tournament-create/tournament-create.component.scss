@@ -49,30 +49,6 @@
     gap: 16px;
   }
 
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__label {
-    @include typography.form_label;
-  }
-
-  &__input {
-    @include mixins.field;
-
-    background-color: var(--bg);
-
-    &:focus {
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    &.ng-invalid.ng-touched {
-      border-color: var(--error);
-    }
-  }
-
   &__nominations {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

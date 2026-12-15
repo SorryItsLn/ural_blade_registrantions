@@ -1,0 +1,161 @@
+<div
+  class="team-edit-modal__backdrop"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="onBackdropEscape($event)"
+>
+  <div
+    aria-labelledby="team-edit-title"
+    aria-modal="true"
+    class="team-edit-modal__dialog"
+    role="dialog"
+  >
+    <div class="team-edit-modal__header">
+      <h2 class="team-edit-modal__title" id="team-edit-title">Редактировать команду</h2>
+      <button aria-label="Закрыть" class="team-edit-modal__close" type="button" (click)="close()">
+        ×
+      </button>
+    </div>
+
+    <form class="team-edit-modal__form" novalidate (submit)="onSubmit($event)">
+      <div class="team-edit-modal__section">
+        <h3 class="team-edit-modal__section-title">Команда</h3>
+
+        <lib-input label="Название" [field]="teamForm.name" />
+
+        <fieldset class="team-edit-modal__group">
+          <legend class="team-edit-modal__label">Пол</legend>
+          <div class="team-edit-modal__options">
+            @for (gender of GENDERS; track gender) {
+              <label class="team-edit-modal__option">
+                <input
+                  type="radio"
+                  [formField]="teamForm.gender"
+                  [value]="gender"
+                  (change)="onTeamChange()"
+                />
+                {{ GENDER_LABELS[gender] }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <label class="team-edit-modal__field">
+          <span class="team-edit-modal__label">Тип команды</span>
+          <select
+            class="team-edit-modal__input team-edit-modal__select"
+            [formField]="teamForm.nomination_type"
+            (change)="onTeamChange()"
+          >
+            @for (type of NOMINATION_TYPES; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+          @if (teamForm.nomination_type().touched() && teamForm.nomination_type().invalid()) {
+            @for (error of teamForm.nomination_type().errors(); track error.kind) {
+              <span class="team-edit-modal__error">{{ error.message }}</span>
+            }
+          }
+        </label>
+      </div>
+
+      <div class="team-edit-modal__section">
+        <div class="team-edit-modal__section-header">
+          <h3 class="team-edit-modal__section-title">Бойцы</h3>
+          <button class="team-edit-modal__add" type="button" (click)="addFighter()">
+            Добавить бойца
+          </button>
+        </div>
+
+        @if (fightersCountError(); as message) {
+          <p class="team-edit-modal__error">{{ message }}</p>
+        }
+
+        @if (captainsCount() > 1) {
+          <p class="team-edit-modal__error">{{ CAPTAIN_ERROR }}</p>
+        }
+
+        @for (fighter of teamForm.fighters; track $index) {
+          <div class="team-edit-modal__member">
+            <div class="team-edit-modal__member-header">
+              <span class="team-edit-modal__label">Боец {{ $index + 1 }}</span>
+              <button class="team-edit-modal__remove" type="button" (click)="removeFighter($index)">
+                Удалить
+              </button>
+            </div>
+
+            <div class="team-edit-modal__row">
+              <lib-input label="ФИО" [field]="fighter.full_name" />
+              <lib-input label="Город" [field]="fighter.city" />
+            </div>
+
+            <div class="team-edit-modal__row">
+              <lib-input label="Клуб" [field]="fighter.club" />
+              <lib-input label="Номер" [field]="fighter.number" />
+            </div>
+
+            <div class="team-edit-modal__row">
+              <lib-input label="Дата рождения" type="date" [field]="fighter.birth_date" />
+
+              <label class="team-edit-modal__option team-edit-modal__captain">
+                <input type="checkbox" [formField]="fighter.is_captain" (change)="onTeamChange()" />
+                Капитан
+              </label>
+            </div>
+          </div>
+        } @empty {
+          <p class="team-edit-modal__hint">Бойцов пока нет.</p>
+        }
+
+        <div class="team-edit-modal__section-footer">
+          <button class="team-edit-modal__add" type="button" (click)="addFighter()">
+            Добавить бойца
+          </button>
+        </div>
+      </div>
+
+      <div class="team-edit-modal__section">
+        <div class="team-edit-modal__section-header">
+          <h3 class="team-edit-modal__section-title">Саппорты</h3>
+          <button class="team-edit-modal__add" type="button" (click)="addSupport()">
+            Добавить саппорта
+          </button>
+        </div>
+
+        @for (support of teamForm.supports; track $index) {
+          <div class="team-edit-modal__member">
+            <div class="team-edit-modal__member-header">
+              <span class="team-edit-modal__label">Саппорт {{ $index + 1 }}</span>
+              <button class="team-edit-modal__remove" type="button" (click)="removeSupport($index)">
+                Удалить
+              </button>
+            </div>
+
+            <div class="team-edit-modal__row">
+              <lib-input label="ФИО" [field]="support.full_name" />
+              <lib-input label="Город" [field]="support.city" />
+            </div>
+
+            <div class="team-edit-modal__row">
+              <lib-input label="Дата рождения" type="date" [field]="support.birth_date" />
+              <lib-input label="Должность" [field]="support.job_title" />
+            </div>
+          </div>
+        } @empty {
+          <p class="team-edit-modal__hint">Саппорты необязательны.</p>
+        }
+      </div>
+
+      @if (errorMessage(); as message) {
+        <p class="team-edit-modal__error">{{ message }}</p>
+      }
+
+      <div class="team-edit-modal__actions">
+        <button class="team-edit-modal__submit" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Сохраняем…' : 'Сохранить' }}
+        </button>
+        <button class="team-edit-modal__secondary" type="button" (click)="close()">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>

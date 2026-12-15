@@ -73,20 +73,8 @@
     gap: 16px;
   }
 
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
   &__label {
     @include typography.form_label;
-  }
-
-  &__input {
-    @include mixins.field;
-
-    background-color: var(--bg);
   }
 
   &__group {

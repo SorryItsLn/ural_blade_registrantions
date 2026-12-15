@@ -6,22 +6,19 @@
     <div class="team-create__section">
       <h2 class="team-create__section-title">Команда</h2>
 
-      <label class="team-create__field">
-        <span class="team-create__label">Название</span>
-        <input class="team-create__input" [formField]="teamForm.name" />
-        @if (teamForm.name().touched() && teamForm.name().invalid()) {
-          @for (error of teamForm.name().errors(); track error.kind) {
-            <span class="team-create__error">{{ error.message }}</span>
-          }
-        }
-      </label>
+      <lib-input label="Название" [field]="teamForm.name" />
 
       <fieldset class="team-create__group">
         <legend class="team-create__label">Пол</legend>
         <div class="team-create__options">
           @for (gender of GENDERS; track gender) {
             <label class="team-create__option">
-              <input type="radio" [formField]="teamForm.gender" [value]="gender" />
+              <input
+                type="radio"
+                [formField]="teamForm.gender"
+                [value]="gender"
+                (change)="onTeamChange()"
+              />
               {{ GENDER_LABELS[gender] }}
             </label>
           }
@@ -54,6 +51,10 @@
         </button>
       </div>
 
+      @if (fightersCountError(); as message) {
+        <p class="team-create__error">{{ message }}</p>
+      }
+
       @if (captainsCount() > 1) {
         <p class="team-create__error">{{ CAPTAIN_ERROR }}</p>
       }
@@ -73,71 +74,33 @@
           </div>
 
           <div class="team-create__row">
-            <label class="team-create__field">
-              <span class="team-create__label">ФИО</span>
-              <input class="team-create__input" [formField]="fighter.full_name" />
-              @if (fighter.full_name().touched() && fighter.full_name().invalid()) {
-                @for (error of fighter.full_name().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="ФИО" [field]="fighter.full_name" />
 
-            <label class="team-create__field">
-              <span class="team-create__label">Город</span>
-              <input class="team-create__input" [formField]="fighter.city" />
-              @if (fighter.city().touched() && fighter.city().invalid()) {
-                @for (error of fighter.city().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Город" [field]="fighter.city" />
           </div>
 
           <div class="team-create__row">
-            <label class="team-create__field">
-              <span class="team-create__label">Клуб</span>
-              <input class="team-create__input" [formField]="fighter.club" />
-              @if (fighter.club().touched() && fighter.club().invalid()) {
-                @for (error of fighter.club().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Клуб" [field]="fighter.club" />
 
-            <label class="team-create__field">
-              <span class="team-create__label">Номер</span>
-              <input class="team-create__input" [formField]="fighter.number" />
-              @if (fighter.number().touched() && fighter.number().invalid()) {
-                @for (error of fighter.number().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Номер" [field]="fighter.number" />
           </div>
 
           <div class="team-create__row">
-            <label class="team-create__field">
-              <span class="team-create__label">Дата рождения</span>
-              <input class="team-create__input" type="date" [formField]="fighter.birth_date" />
-              @if (fighter.birth_date().touched() && fighter.birth_date().invalid()) {
-                @for (error of fighter.birth_date().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Дата рождения" type="date" [field]="fighter.birth_date" />
 
             <label class="team-create__option team-create__captain">
-              <input
-                type="checkbox"
-                [formField]="fighter.is_captain"
-                (change)="onCaptainChange()"
-              />
+              <input type="checkbox" [formField]="fighter.is_captain" (change)="onTeamChange()" />
               Капитан
             </label>
           </div>
         </div>
       }
+
+      <div class="team-create__section-footer">
+        <button class="team-create__add" type="button" (click)="addFighter()">
+          Добавить бойца
+        </button>
+      </div>
     </div>
 
     <div class="team-create__section">
@@ -158,47 +121,15 @@
           </div>
 
           <div class="team-create__row">
-            <label class="team-create__field">
-              <span class="team-create__label">ФИО</span>
-              <input class="team-create__input" [formField]="support.full_name" />
-              @if (support.full_name().touched() && support.full_name().invalid()) {
-                @for (error of support.full_name().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="ФИО" [field]="support.full_name" />
 
-            <label class="team-create__field">
-              <span class="team-create__label">Город</span>
-              <input class="team-create__input" [formField]="support.city" />
-              @if (support.city().touched() && support.city().invalid()) {
-                @for (error of support.city().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Город" [field]="support.city" />
           </div>
 
           <div class="team-create__row">
-            <label class="team-create__field">
-              <span class="team-create__label">Дата рождения</span>
-              <input class="team-create__input" type="date" [formField]="support.birth_date" />
-              @if (support.birth_date().touched() && support.birth_date().invalid()) {
-                @for (error of support.birth_date().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Дата рождения" type="date" [field]="support.birth_date" />
 
-            <label class="team-create__field">
-              <span class="team-create__label">Должность</span>
-              <input class="team-create__input" [formField]="support.job_title" />
-              @if (support.job_title().touched() && support.job_title().invalid()) {
-                @for (error of support.job_title().errors(); track error.kind) {
-                  <span class="team-create__error">{{ error.message }}</span>
-                }
-              }
-            </label>
+            <lib-input label="Должность" [field]="support.job_title" />
           </div>
         </div>
       } @empty {

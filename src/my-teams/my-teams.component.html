@@ -26,10 +26,18 @@
           <p class="my-teams__roster">
             Бойцов: {{ team.fighters.length }} · Саппортов: {{ team.supports.length }}
           </p>
+
+          <button class="my-teams__edit" type="button" (click)="openEdit(team)">
+            Редактировать
+          </button>
         </article>
       }
     </div>
   } @else {
     <p class="my-teams__hint">У вас пока нет команд.</p>
+  }
+
+  @if (editingTeam(); as team) {
+    <app-team-edit-modal [team]="team" (closed)="closeEdit()" (updated)="onUpdated()" />
   }
 </section>

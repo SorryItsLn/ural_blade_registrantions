@@ -3,7 +3,9 @@ import { Observable } from 'rxjs';
 
 import { ApiGateway } from '@ural-sword/core';
 
+import type { Tournament } from '../tournament';
 import {
+  ListRegistrationTournamentResponse,
   RegisterTeamRequest,
   RegisterTeamResponse,
   RegisterUserRequest,
@@ -25,5 +27,14 @@ export class RegistrationApiService {
     return this.#apiGateway.post<RegisterTeamResponse>(`${this.#baseUrl}/registration_team`, {
       ...request,
     });
+  }
+
+  listRegistrationTournament(
+    key: Tournament['id'],
+  ): Observable<ListRegistrationTournamentResponse> {
+    return this.#apiGateway.get<ListRegistrationTournamentResponse>(
+      `${this.#baseUrl}/list_registration_tournament`,
+      { queryParams: { key } },
+    );
   }
 }

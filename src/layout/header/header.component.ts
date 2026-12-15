@@ -17,7 +17,7 @@ import { MY_TEAMS_BASE } from '../../my-teams/consts';
 import { MY_TOURNAMENTS_BASE } from '../../my-tournaments/consts';
 import { NOMINATION_BASE } from '../../nomination/consts';
 import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
-import { HOME_ROUTE, LANDING_URL } from '../consts';
+import { HOME_ROUTE } from '../consts';
 
 @Component({
   selector: 'app-header',
@@ -35,7 +35,6 @@ export class HeaderComponent {
   protected readonly isMenuOpen = signal(false);
 
   protected readonly HOME_ROUTE = HOME_ROUTE;
-  protected readonly LANDING_URL = LANDING_URL;
   protected readonly AUTH_URL = AUTH_ROUTING_BASE;
   protected readonly CREATE_TOURNAMENT_URL = `/${TOURNAMENT_BASE}/${TOURNAMENT_ROUTING_LINKS.CREATE}`;
   protected readonly NOMINATIONS_URL = `/${NOMINATION_BASE}`;

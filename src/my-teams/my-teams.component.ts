@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin, take } from 'rxjs';
 
+import type { Team } from '@ural-sword/modules';
 import {
   AuthService,
   TeamApiService,
@@ -19,10 +20,11 @@ import {
 
 import { GENDER_LABELS } from '../registration/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ERROR_FALLBACK, MY_TEAMS_ROUTING_LINKS } from './consts';
+import { TeamEditModalComponent } from './team-edit-modal';
 
 @Component({
   selector: 'app-my-teams',
-  imports: [RouterLink],
+  imports: [RouterLink, TeamEditModalComponent],
   templateUrl: './my-teams.component.html',
   styleUrl: './my-teams.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,10 +44,24 @@ export class MyTeamsComponent {
 
     return user ? this.teams().filter((team) => team.creator === user.id) : [];
   });
+  protected readonly editingTeam = signal<Team | null>(null);
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
+    this.#load();
+  }
+
+  protected openEdit(team: Team): void {
+    this.editingTeam.set(team);
+  }
+
+  protected closeEdit(): void {
+    this.editingTeam.set(null);
+  }
+
+  protected onUpdated(): void {
+    this.editingTeam.set(null);
     this.#load();
   }
 

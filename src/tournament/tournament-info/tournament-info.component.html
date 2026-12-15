@@ -1,74 +1,52 @@
 <section class="tournament-info">
   @if (isLoading()) {
     <p class="tournament-info__hint">Загрузка…</p>
-  } @else if (tournament(); as currentTournament) {
+  } @else if (registrationData(); as data) {
     <a class="tournament-info__back" [routerLink]="TOURNAMENTS_URL">К списку турниров</a>
 
-    <h1 class="tournament-info__title">{{ currentTournament.name }}</h1>
-    <p class="tournament-info__hint">
-      {{ currentTournament.city }} · {{ currentTournament.date_start | date: 'd MMMM y' }} —
-      {{ currentTournament.date_finish | date: 'd MMMM y' }}
-    </p>
+    <h1 class="tournament-info__title">{{ data.tournament_name }}</h1>
 
     <div class="tournament-info__section">
       <h2 class="tournament-info__section-title">Одиночные номинации</h2>
 
-      @if (individualNominations().length) {
-        <div class="tournament-info__nominations">
-          @for (nomination of individualNominations(); track nomination.id) {
-            <span class="tournament-info__nomination">{{ nomination.name }}</span>
+      @if (data.nomination_single.length) {
+        @for (nomination of data.nomination_single; track nomination.nomination_id) {
+          <h3 class="tournament-info__nomination-title">{{ nomination.name }}</h3>
+
+          @if (nomination.users.length) {
+            <ol class="tournament-info__list">
+              @for (user of nomination.users; track user.user_id) {
+                <li class="tournament-info__participant">{{ user.user_name }}</li>
+              }
+            </ol>
+          } @else {
+            <p class="tournament-info__hint">Регистраций пока что нет.</p>
           }
-        </div>
+        }
       } @else {
         <p class="tournament-info__hint">Одиночных номинаций нет.</p>
-      }
-
-      <h3 class="tournament-info__list-title">Зарегистрированные участники</h3>
-
-      @if (users().length) {
-        <ol class="tournament-info__list">
-          @for (user of users(); track user.id) {
-            <li class="tournament-info__participant">
-              <span class="tournament-info__participant-name">{{ getUserName(user) }}</span>
-              <span class="tournament-info__participant-meta">
-                {{ user.city }} · {{ user.club }}
-              </span>
-            </li>
-          }
-        </ol>
-      } @else {
-        <p class="tournament-info__hint">Регистраций пока что нет.</p>
       }
     </div>
 
     <div class="tournament-info__section">
       <h2 class="tournament-info__section-title">Массовые номинации</h2>
 
-      @if (massNominations().length) {
-        <div class="tournament-info__nominations">
-          @for (nomination of massNominations(); track nomination.id) {
-            <span class="tournament-info__nomination">{{ nomination.name }}</span>
+      @if (data.nomination_mass.length) {
+        @for (nomination of data.nomination_mass; track nomination.nomination_id) {
+          <h3 class="tournament-info__nomination-title">{{ nomination.name }}</h3>
+
+          @if (nomination.teams.length) {
+            <ol class="tournament-info__list">
+              @for (team of nomination.teams; track team.team_id) {
+                <li class="tournament-info__participant">{{ team.team_name }}</li>
+              }
+            </ol>
+          } @else {
+            <p class="tournament-info__hint">Регистраций пока что нет.</p>
           }
-        </div>
+        }
       } @else {
         <p class="tournament-info__hint">Массовых номинаций нет.</p>
-      }
-
-      <h3 class="tournament-info__list-title">Зарегистрированные команды</h3>
-
-      @if (teams().length) {
-        <ol class="tournament-info__list">
-          @for (team of teams(); track team.id) {
-            <li class="tournament-info__participant">
-              <span class="tournament-info__participant-name">{{ team.name }}</span>
-              <span class="tournament-info__participant-meta">
-                {{ GENDER_LABELS[team.gender] }} · {{ team.nomination_type }}
-              </span>
-            </li>
-          }
-        </ol>
-      } @else {
-        <p class="tournament-info__hint">Регистраций пока что нет.</p>
       }
     </div>
   } @else {

@@ -16,9 +16,7 @@
   </button>
 
   <nav class="header__nav" id="header-nav" [class.header__nav_open]="isMenuOpen()">
-    <a class="header__link header__link_about" [href]="LANDING_URL" (click)="closeMenu()">
-      О турнире
-    </a>
+    <a class="header__link" [routerLink]="HOME_ROUTE" (click)="closeMenu()">Домой</a>
 
     @if (isAuth()) {
       <a class="header__link" [routerLink]="MY_TOURNAMENTS_URL" (click)="closeMenu()"

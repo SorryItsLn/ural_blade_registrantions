@@ -17,6 +17,7 @@ import {
   NominationApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { GENDERS, GENDER_LABELS } from '../../registration/consts';
 import { NOMINATION_CREATE_ERROR_FALLBACK } from '../consts';
@@ -27,7 +28,7 @@ const createEmptyNomination = (): NominationModel => ({ name: '', gender: 'male'
 
 @Component({
   selector: 'app-nomination-create-modal',
-  imports: [FormField],
+  imports: [FormField, UiInputComponent],
   templateUrl: './nomination-create-modal.component.html',
   styleUrl: './nomination-create-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

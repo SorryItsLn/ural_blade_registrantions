@@ -5,57 +5,22 @@
   </p>
 
   <form class="auth-registration__form" novalidate (submit)="onSubmit($event)">
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Фамилия</span>
-      <input
-        autocomplete="family-name"
-        class="auth-registration__input"
-        [formField]="registrationForm.surname"
-      />
-      @if (registrationForm.surname().touched() && registrationForm.surname().invalid()) {
-        @for (error of registrationForm.surname().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input autocomplete="family-name" label="Фамилия" [field]="registrationForm.surname" />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Имя</span>
-      <input
-        autocomplete="given-name"
-        class="auth-registration__input"
-        [formField]="registrationForm.name"
-      />
-      @if (registrationForm.name().touched() && registrationForm.name().invalid()) {
-        @for (error of registrationForm.name().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input autocomplete="given-name" label="Имя" [field]="registrationForm.name" />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Отчество</span>
-      <input
-        autocomplete="additional-name"
-        class="auth-registration__input"
-        [formField]="registrationForm.patronymic"
-      />
-    </label>
+    <lib-input
+      autocomplete="additional-name"
+      label="Отчество"
+      [field]="registrationForm.patronymic"
+    />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Дата рождения</span>
-      <input
-        autocomplete="bday"
-        class="auth-registration__input"
-        type="date"
-        [formField]="registrationForm.date_birth"
-      />
-      @if (registrationForm.date_birth().touched() && registrationForm.date_birth().invalid()) {
-        @for (error of registrationForm.date_birth().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input
+      autocomplete="bday"
+      label="Дата рождения"
+      type="date"
+      [field]="registrationForm.date_birth"
+    />
 
     <fieldset class="auth-registration__group">
       <legend class="auth-registration__label">Пол</legend>
@@ -69,70 +34,25 @@
       </div>
     </fieldset>
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Клуб</span>
-      <input class="auth-registration__input" [formField]="registrationForm.club" />
-      @if (registrationForm.club().touched() && registrationForm.club().invalid()) {
-        @for (error of registrationForm.club().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input label="Клуб" [field]="registrationForm.club" />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Город</span>
-      <input class="auth-registration__input" [formField]="registrationForm.city" />
-      @if (registrationForm.city().touched() && registrationForm.city().invalid()) {
-        @for (error of registrationForm.city().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input label="Город" [field]="registrationForm.city" />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Телефон</span>
-      <input
-        autocomplete="tel"
-        class="auth-registration__input"
-        type="tel"
-        [formField]="registrationForm.phone"
-      />
-      @if (registrationForm.phone().touched() && registrationForm.phone().invalid()) {
-        @for (error of registrationForm.phone().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input autocomplete="tel" label="Телефон" type="tel" [field]="registrationForm.phone" />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Email</span>
-      <input
-        autocomplete="email"
-        class="auth-registration__input"
-        type="email"
-        [formField]="registrationForm.username"
-      />
-      @if (registrationForm.username().touched() && registrationForm.username().invalid()) {
-        @for (error of registrationForm.username().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input
+      autocomplete="email"
+      label="Email"
+      type="email"
+      [field]="registrationForm.username"
+    />
 
-    <label class="auth-registration__field">
-      <span class="auth-registration__label">Пароль (от 8 символов)</span>
-      <input
-        autocomplete="new-password"
-        class="auth-registration__input"
-        type="password"
-        [formField]="registrationForm.password"
-      />
-      @if (registrationForm.password().touched() && registrationForm.password().invalid()) {
-        @for (error of registrationForm.password().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </label>
+    <lib-input
+      autocomplete="new-password"
+      label="Пароль (от 8 символов)"
+      type="password"
+      [field]="registrationForm.password"
+    />
 
     <div class="auth-registration__field">
       <label class="auth-registration__consent">

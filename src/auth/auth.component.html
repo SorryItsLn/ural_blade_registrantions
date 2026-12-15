@@ -2,15 +2,8 @@
   <h1 class="auth__title">Вход</h1>
 
   <form class="auth__form" (submit)="onSubmit($event)">
-    <label class="auth__field">
-      <span class="auth__label">Email</span>
-      <input class="auth__input" type="email" [formField]="loginForm.email" />
-    </label>
-
-    <label class="auth__field">
-      <span class="auth__label">Пароль</span>
-      <input class="auth__input" type="password" [formField]="loginForm.password" />
-    </label>
+    <lib-input label="Email" type="email" [field]="loginForm.email" />
+    <lib-input label="Пароль" type="password" [field]="loginForm.password" />
 
     @if (errorMessage(); as message) {
       <p class="auth__error">{{ message }}</p>

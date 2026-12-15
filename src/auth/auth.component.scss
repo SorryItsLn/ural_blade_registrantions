@@ -28,43 +28,6 @@
     gap: 16px;
   }
 
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__label {
-    @include typography.form_label;
-  }
-
-  &__input {
-    @include mixins.field;
-
-    background-color: var(--bg);
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &::placeholder {
-      color: var(--text-faint);
-    }
-
-    &:focus {
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    &:disabled {
-      background-color: var(--surface-alt);
-      color: var(--text-faint);
-      cursor: default;
-    }
-
-    &.ng-invalid.ng-touched {
-      border-color: var(--error);
-    }
-  }
-
   &__error {
     color: var(--error);
     font-size: 14px;

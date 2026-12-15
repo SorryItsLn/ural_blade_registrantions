@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
+import { form, minLength, required, validate } from '@angular/forms/signals';
 import { catchError, finalize, of, take } from 'rxjs';
 
 import {
@@ -21,6 +21,7 @@ import {
   UpdateTournamentRequest,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { GENDER_LABELS } from '../../registration/consts';
 import { TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
@@ -61,7 +62,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
 
 @Component({
   selector: 'app-tournament-edit-modal',
-  imports: [FormField],
+  imports: [UiInputComponent],
   templateUrl: './tournament-edit-modal.component.html',
   styleUrl: './tournament-edit-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

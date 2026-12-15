@@ -17,88 +17,24 @@
       <div class="tournament-create__section">
         <h2 class="tournament-create__section-title">Турнир</h2>
 
-        <label class="tournament-create__field">
-          <span class="tournament-create__label">Название</span>
-          <input class="tournament-create__input" [formField]="tournamentForm.name" />
-          @if (tournamentForm.name().touched() && tournamentForm.name().invalid()) {
-            @for (error of tournamentForm.name().errors(); track error.kind) {
-              <span class="tournament-create__error">{{ error.message }}</span>
-            }
-          }
-        </label>
+        <lib-input label="Название" [field]="tournamentForm.name" />
 
-        <label class="tournament-create__field">
-          <span class="tournament-create__label">Город</span>
-          <input class="tournament-create__input" [formField]="tournamentForm.city" />
-          @if (tournamentForm.city().touched() && tournamentForm.city().invalid()) {
-            @for (error of tournamentForm.city().errors(); track error.kind) {
-              <span class="tournament-create__error">{{ error.message }}</span>
-            }
-          }
-        </label>
+        <lib-input label="Город" [field]="tournamentForm.city" />
       </div>
 
       <div class="tournament-create__section">
         <h2 class="tournament-create__section-title">Даты и время</h2>
 
         <div class="tournament-create__row">
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Дата начала</span>
-            <input
-              class="tournament-create__input"
-              type="date"
-              [formField]="tournamentForm.date_start"
-            />
-            @if (tournamentForm.date_start().touched() && tournamentForm.date_start().invalid()) {
-              @for (error of tournamentForm.date_start().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input label="Дата начала" type="date" [field]="tournamentForm.date_start" />
 
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Дата окончания</span>
-            <input
-              class="tournament-create__input"
-              type="date"
-              [formField]="tournamentForm.date_finish"
-            />
-            @if (tournamentForm.date_finish().touched() && tournamentForm.date_finish().invalid()) {
-              @for (error of tournamentForm.date_finish().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input label="Дата окончания" type="date" [field]="tournamentForm.date_finish" />
         </div>
 
         <div class="tournament-create__row">
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Время начала</span>
-            <input
-              class="tournament-create__input"
-              type="time"
-              [formField]="tournamentForm.time_start"
-            />
-            @if (tournamentForm.time_start().touched() && tournamentForm.time_start().invalid()) {
-              @for (error of tournamentForm.time_start().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input label="Время начала" type="time" [field]="tournamentForm.time_start" />
 
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Время окончания</span>
-            <input
-              class="tournament-create__input"
-              type="time"
-              [formField]="tournamentForm.time_finish"
-            />
-            @if (tournamentForm.time_finish().touched() && tournamentForm.time_finish().invalid()) {
-              @for (error of tournamentForm.time_finish().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input label="Время окончания" type="time" [field]="tournamentForm.time_finish" />
         </div>
       </div>
 
@@ -106,39 +42,17 @@
         <h2 class="tournament-create__section-title">Регистрация</h2>
 
         <div class="tournament-create__row">
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Начало регистрации</span>
-            <input
-              class="tournament-create__input"
-              type="date"
-              [formField]="tournamentForm.date_start_registration"
-            />
-            @if (
-              tournamentForm.date_start_registration().touched() &&
-              tournamentForm.date_start_registration().invalid()
-            ) {
-              @for (error of tournamentForm.date_start_registration().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input
+            label="Начало регистрации"
+            type="date"
+            [field]="tournamentForm.date_start_registration"
+          />
 
-          <label class="tournament-create__field">
-            <span class="tournament-create__label">Конец регистрации</span>
-            <input
-              class="tournament-create__input"
-              type="date"
-              [formField]="tournamentForm.date_finish_registration"
-            />
-            @if (
-              tournamentForm.date_finish_registration().touched() &&
-              tournamentForm.date_finish_registration().invalid()
-            ) {
-              @for (error of tournamentForm.date_finish_registration().errors(); track error.kind) {
-                <span class="tournament-create__error">{{ error.message }}</span>
-              }
-            }
-          </label>
+          <lib-input
+            label="Конец регистрации"
+            type="date"
+            [field]="tournamentForm.date_finish_registration"
+          />
         </div>
       </div>
 
@@ -167,22 +81,11 @@
       <div class="tournament-create__section">
         <h2 class="tournament-create__section-title">Организатор</h2>
 
-        <label class="tournament-create__field">
-          <span class="tournament-create__label">Контакт администратора</span>
-          <input
-            class="tournament-create__input"
-            type="tel"
-            [formField]="tournamentForm.contact_administrator"
-          />
-          @if (
-            tournamentForm.contact_administrator().touched() &&
-            tournamentForm.contact_administrator().invalid()
-          ) {
-            @for (error of tournamentForm.contact_administrator().errors(); track error.kind) {
-              <span class="tournament-create__error">{{ error.message }}</span>
-            }
-          }
-        </label>
+        <lib-input
+          label="Контакт администратора"
+          type="tel"
+          [field]="tournamentForm.contact_administrator"
+        />
       </div>
 
       @if (errorMessage(); as message) {

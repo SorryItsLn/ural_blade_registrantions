@@ -19,6 +19,7 @@ import {
   TeamApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { GENDERS, GENDER_LABELS } from '../../registration/consts';
 import {
@@ -27,6 +28,7 @@ import {
   TEAM_CAPTAIN_ERROR,
   TEAM_NOMINATION_TYPES,
 } from '../consts';
+import { getFightersCountError } from '../utils';
 
 type TeamFormModel = {
   name: string;
@@ -62,7 +64,7 @@ const createEmptyTeam = (): TeamFormModel => ({
 
 @Component({
   selector: 'app-team-create',
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, UiInputComponent],
   templateUrl: './team-create.component.html',
   styleUrl: './team-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +84,9 @@ export class TeamCreateComponent {
   protected readonly fightersCount = computed(() => this.#model().fighters.length);
   protected readonly captainsCount = computed(
     () => this.#model().fighters.filter((fighter) => fighter.is_captain).length,
+  );
+  protected readonly fightersCountError = computed(() =>
+    getFightersCountError(this.#model().nomination_type, this.#model().fighters.length),
   );
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -107,11 +112,12 @@ export class TeamCreateComponent {
     });
   });
 
-  protected onCaptainChange(): void {
+  protected onTeamChange(): void {
     this.errorMessage.set(null);
   }
 
   protected addFighter(): void {
+    this.onTeamChange();
     this.#model.update((model) => ({
       ...model,
       fighters: [...model.fighters, createEmptyFighter()],
@@ -123,6 +129,7 @@ export class TeamCreateComponent {
       return;
     }
 
+    this.onTeamChange();
     this.#model.update((model) => ({
       ...model,
       fighters: model.fighters.filter((_, fighterIndex) => fighterIndex !== index),
@@ -130,6 +137,7 @@ export class TeamCreateComponent {
   }
 
   protected addSupport(): void {
+    this.onTeamChange();
     this.#model.update((model) => ({
       ...model,
       supports: [...model.supports, createEmptySupport()],
@@ -137,6 +145,7 @@ export class TeamCreateComponent {
   }
 
   protected removeSupport(index: number): void {
+    this.onTeamChange();
     this.#model.update((model) => ({
       ...model,
       supports: model.supports.filter((_, supportIndex) => supportIndex !== index),
@@ -154,6 +163,13 @@ export class TeamCreateComponent {
 
     if (formState.invalid()) {
       formState.markAsTouched();
+      return;
+    }
+
+    const fightersCountError = this.fightersCountError();
+
+    if (fightersCountError) {
+      this.errorMessage.set(fightersCountError);
       return;
     }
 

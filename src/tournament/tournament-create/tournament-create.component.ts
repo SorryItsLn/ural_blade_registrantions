@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
+import { form, minLength, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
 
@@ -10,6 +10,7 @@ import {
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { HOME_ROUTE } from '../../layout/consts';
 import { GENDER_LABELS } from '../../registration/consts';
@@ -41,7 +42,7 @@ const createEmptyTournament = (): TournamentCreateModel => ({
 
 @Component({
   selector: 'app-tournament-create',
-  imports: [FormField, RouterLink],
+  imports: [RouterLink, UiInputComponent],
   templateUrl: './tournament-create.component.html',
   styleUrl: './tournament-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

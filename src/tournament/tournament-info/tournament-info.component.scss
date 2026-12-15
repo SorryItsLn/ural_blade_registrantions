@@ -45,26 +45,10 @@
     font-family: var(--font-display);
   }
 
-  &__nominations {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  &__nomination {
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
-    background-color: var(--accent-light);
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 12px;
-  }
-
-  &__list-title {
-    @include typography.form_label;
-
-    margin: 8px 0 0;
-    color: var(--text-muted);
+  &__nomination-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 16px;
   }
 
   &__list {
@@ -72,29 +56,11 @@
     flex-direction: column;
     margin: 0;
     padding-left: 22px;
-    gap: 8px;
+    gap: 6px;
   }
 
   &__participant {
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  &__participant:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  &__participant-name {
-    display: block;
-    font-weight: 600;
     font-size: 15px;
-  }
-
-  &__participant-meta {
-    display: block;
-    color: var(--text-muted);
-    font-size: 13px;
   }
 
   @include bp.mobile {

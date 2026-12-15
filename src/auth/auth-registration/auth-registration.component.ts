@@ -19,6 +19,7 @@ import {
   UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiInputComponent } from '@ural-sword/shared-ui';
 
 import { GENDERS, GENDER_LABELS, REGISTRATION_ROUTING_BASE } from '../../registration/consts';
 import { AUTH_REGISTRATION_ERROR_FALLBACK, AUTH_ROUTING_BASE } from '../consts';
@@ -53,7 +54,7 @@ const createEmptyRegistration = (): RegistrationModel => ({
 
 @Component({
   selector: 'app-auth-registration',
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, UiInputComponent],
   templateUrl: './auth-registration.component.html',
   styleUrl: './auth-registration.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

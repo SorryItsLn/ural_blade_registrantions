@@ -127,10 +127,13 @@
 
   &__action {
     flex-shrink: 0;
-  }
+    color: var(--primary);
 
-  &__action-word {
-    white-space: pre;
+    @include bp.hover {
+      &:hover {
+        color: var(--primary-hover);
+      }
+    }
   }
 
   @include bp.mobile {
@@ -170,12 +173,6 @@
       padding: 10px 0;
       font-size: 16px;
       text-align: left;
-    }
-
-    &__action {
-      justify-content: center;
-      width: 100%;
-      margin-top: 8px;
     }
   }
 }

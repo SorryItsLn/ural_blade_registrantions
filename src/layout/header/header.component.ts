@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
 import { AuthService, UserApiService } from '@ural-sword/modules';
-import { UiAvatarComponent, UiButtonComponent } from '@ural-sword/shared-ui';
+import { UiAvatarComponent } from '@ural-sword/shared-ui';
 
 import { buildAvatarUrl } from '../../app/media-url';
 import { AUTH_ROUTING_BASE } from '../../auth/consts';
@@ -25,7 +25,7 @@ import { HOME_ROUTE } from '../consts';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, UiAvatarComponent, UiButtonComponent],
+  imports: [RouterLink, UiAvatarComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

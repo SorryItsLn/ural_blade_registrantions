@@ -28,15 +28,13 @@
     @if (isAdmin()) {
       <a class="header__link" [routerLink]="NOMINATIONS_URL" (click)="closeMenu()">Номинации</a>
 
-      <lib-button
-        ariaLabel="Создать турнир"
-        class="header__action"
-        [fullWidth]="isMenuOpen()"
-        [link]="CREATE_TOURNAMENT_URL"
+      <a
+        class="header__link header__action"
+        [routerLink]="CREATE_TOURNAMENT_URL"
         (click)="closeMenu()"
       >
-        Создать<span class="header__action-word"> турнир</span>
-      </lib-button>
+        Создать турнир
+      </a>
     }
 
     @if (isAuth()) {

@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { form, minLength, required, validate } from '@angular/forms/signals';
+import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
 import { catchError, finalize, of, take } from 'rxjs';
 
 import {
@@ -29,6 +29,7 @@ import { TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
 type TournamentEditModel = {
   name: string;
   city: string;
+  description: string;
   date_start: string;
   date_finish: string;
   time_start: string;
@@ -50,6 +51,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
   return {
     name: tournament.name,
     city: tournament.city,
+    description: tournament.description ?? '',
     date_start: tournament.date_start,
     date_finish: tournament.date_finish,
     time_start: toInputTime(tournament.time_start),
@@ -62,7 +64,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
 
 @Component({
   selector: 'app-tournament-edit-modal',
-  imports: [UiInputComponent],
+  imports: [FormField, UiInputComponent],
   templateUrl: './tournament-edit-modal.component.html',
   styleUrl: './tournament-edit-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -222,6 +224,7 @@ export class TournamentEditModalComponent {
     const request: UpdateTournamentRequest = {
       name: model.name.trim(),
       city: model.city.trim(),
+      description: model.description.trim(),
       date_start: model.date_start,
       date_finish: model.date_finish,
       time_start: toApiTime(model.time_start),
@@ -229,7 +232,6 @@ export class TournamentEditModalComponent {
       date_start_registration: model.date_start_registration,
       date_finish_registration: model.date_finish_registration,
       contact_administrator: model.contact_administrator.trim(),
-      avatar_photo: tournament.avatar_photo,
       nominations: this.#selectedNominationIds(),
     };
 

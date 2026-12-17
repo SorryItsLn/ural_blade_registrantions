@@ -17,12 +17,12 @@ export type Team = {
   name: string;
   gender: Gender;
   nomination_type: string;
-  avatar_photo: string;
+  avatar_photo: string | null;
   fighters: Fighter[];
   supports: Support[];
 };
 
-export type CreateTeamRequest = Omit<Team, 'id' | 'creator'>;
+export type CreateTeamRequest = Omit<Team, 'id' | 'creator' | 'avatar_photo'>;
 
 export type CreateTeamResponse = ApiStatusResponse;
 

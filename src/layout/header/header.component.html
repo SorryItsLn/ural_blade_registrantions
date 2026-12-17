@@ -39,6 +39,11 @@
     }
 
     @if (isAuth()) {
+      <a class="header__profile" [routerLink]="PROFILE_URL" (click)="closeMenu()">
+        <lib-avatar [name]="userFullName()" [src]="avatarUrl()" />
+        <span class="header__profile-name">{{ user()?.name || 'Профиль' }}</span>
+      </a>
+
       <button class="header__link" type="button" (click)="onClick()">Выйти</button>
     } @else {
       <a class="header__link" [routerLink]="AUTH_URL" (click)="closeMenu()">Войти</a>

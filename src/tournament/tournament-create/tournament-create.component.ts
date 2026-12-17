@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { form, minLength, required, validate } from '@angular/forms/signals';
+import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
 
@@ -19,6 +19,7 @@ import { TOURNAMENT_CREATE_ERROR_FALLBACK } from '../consts';
 type TournamentCreateModel = {
   name: string;
   city: string;
+  description: string;
   date_start: string;
   date_finish: string;
   time_start: string;
@@ -31,6 +32,7 @@ type TournamentCreateModel = {
 const createEmptyTournament = (): TournamentCreateModel => ({
   name: '',
   city: '',
+  description: '',
   date_start: '',
   date_finish: '',
   time_start: '',
@@ -42,7 +44,7 @@ const createEmptyTournament = (): TournamentCreateModel => ({
 
 @Component({
   selector: 'app-tournament-create',
-  imports: [RouterLink, UiInputComponent],
+  imports: [FormField, RouterLink, UiInputComponent],
   templateUrl: './tournament-create.component.html',
   styleUrl: './tournament-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -159,6 +161,7 @@ export class TournamentCreateComponent {
     const request: CreateTournamentRequest = {
       name: model.name.trim(),
       city: model.city.trim(),
+      description: model.description.trim(),
       date_start: model.date_start,
       date_finish: model.date_finish,
       time_start: this.#toApiTime(model.time_start),
@@ -166,7 +169,6 @@ export class TournamentCreateComponent {
       date_start_registration: model.date_start_registration,
       date_finish_registration: model.date_finish_registration,
       contact_administrator: model.contact_administrator.trim(),
-      avatar_photo: '',
     };
 
     this.isSubmitting.set(true);

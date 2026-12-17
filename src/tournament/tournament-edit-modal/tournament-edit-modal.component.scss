@@ -80,6 +80,21 @@
     @include typography.form_label;
   }
 
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__textarea {
+    @include mixins.field;
+
+    height: auto;
+    min-height: 120px;
+    padding: var(--padding-sm);
+    resize: vertical;
+  }
+
   &__section {
     display: flex;
     flex-direction: column;

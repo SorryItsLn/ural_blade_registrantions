@@ -118,7 +118,6 @@ export class AuthRegistrationComponent {
       city: model.city,
       username: model.username,
       password: model.password,
-      avatar_photo: '',
     };
 
     this.isSubmitting.set(true);

@@ -183,7 +183,6 @@ export class TeamCreateComponent {
       name: model.name.trim(),
       gender: model.gender,
       nomination_type: model.nomination_type,
-      avatar_photo: '',
       fighters: model.fighters.map((fighter) => ({
         ...fighter,
         full_name: fighter.full_name.trim(),

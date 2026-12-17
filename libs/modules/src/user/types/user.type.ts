@@ -10,15 +10,15 @@ export type User = {
   gender: Gender;
   club: string;
   city: string;
-  avatar_photo: string;
+  avatar_photo: string | null;
   username: string;
 };
 
-export type CreateUserRequest = Omit<User, 'id'> & { password: string };
+export type CreateUserRequest = Omit<User, 'id' | 'avatar_photo'> & { password: string };
 
 export type CreateUserResponse = ApiStatusResponse;
 
-export type UpdateUserRequest = CreateUserRequest;
+export type UpdateUserRequest = Omit<CreateUserRequest, 'password'>;
 
 export type UpdateUserResponse = ApiStatusResponse;
 

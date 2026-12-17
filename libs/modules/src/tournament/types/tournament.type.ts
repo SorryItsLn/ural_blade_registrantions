@@ -9,6 +9,7 @@ export type Tournament = {
   id: string;
   name: string;
   city: string;
+  description: string | null;
   date_start: string;
   date_finish: string;
   time_start: string;
@@ -19,10 +20,13 @@ export type Tournament = {
   nominations: Nomination[];
   users: User[];
   teams: Team[];
-  avatar_photo: string;
+  avatar_photo: string | null;
 };
 
-export type CreateTournamentRequest = Omit<Tournament, 'id' | 'nominations' | 'users' | 'teams'>;
+export type CreateTournamentRequest = Omit<
+  Tournament,
+  'id' | 'nominations' | 'users' | 'teams' | 'avatar_photo' | 'description'
+> & { description: string };
 
 export type CreateTournamentResponse = ApiStatusResponse & { key: string };
 

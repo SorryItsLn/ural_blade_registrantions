@@ -43,6 +43,25 @@
     text-transform: uppercase;
   }
 
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    @include typography.form_label;
+  }
+
+  &__textarea {
+    @include mixins.field;
+
+    height: auto;
+    min-height: 120px;
+    padding: var(--padding-sm);
+    resize: vertical;
+  }
+
   &__row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

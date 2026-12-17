@@ -29,6 +29,15 @@
         <lib-input label="Город" [field]="tournamentForm.city" />
       </div>
 
+      <label class="tournament-edit-modal__field">
+        <span class="tournament-edit-modal__label">Описание</span>
+        <textarea
+          class="tournament-edit-modal__textarea"
+          rows="4"
+          [formField]="tournamentForm.description"
+        ></textarea>
+      </label>
+
       <div class="tournament-edit-modal__row">
         <lib-input label="Дата начала" type="date" [field]="tournamentForm.date_start" />
 

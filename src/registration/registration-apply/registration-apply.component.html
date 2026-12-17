@@ -3,6 +3,9 @@
     <p class="registration-apply__hint">Загрузка…</p>
   } @else if (tournament(); as currentTournament) {
     <h1 class="registration-apply__title">{{ currentTournament.name }}</h1>
+    @if (currentTournament.description) {
+      <p class="registration-apply__description">{{ currentTournament.description }}</p>
+    }
     <p class="registration-apply__hint">
       {{ currentTournament.city }} · {{ currentTournament.date_start | date: 'd MMMM y' }}
     </p>

@@ -55,6 +55,10 @@
 
           <h2 class="registration-list__name">{{ tournament.name }}</h2>
 
+          @if (tournament.description) {
+            <p class="registration-list__description">{{ tournament.description }}</p>
+          }
+
           <p class="registration-list__meta">
             {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM' }} —
             {{ tournament.date_finish | date: 'd MMMM y' }}

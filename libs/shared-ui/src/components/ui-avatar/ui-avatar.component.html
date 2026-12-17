@@ -1,0 +1,7 @@
+<span class="avatar" [class.avatar_lg]="size() === 'lg'">
+  @if (imageSrc(); as image) {
+    <img class="avatar__image" [alt]="alt()" [src]="image" />
+  } @else {
+    <span class="avatar__initials">{{ initials() }}</span>
+  }
+</span>

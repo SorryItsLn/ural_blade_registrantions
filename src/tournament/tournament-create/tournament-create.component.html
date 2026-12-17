@@ -20,6 +20,15 @@
         <lib-input label="Название" [field]="tournamentForm.name" />
 
         <lib-input label="Город" [field]="tournamentForm.city" />
+
+        <label class="tournament-create__field">
+          <span class="tournament-create__label">Описание</span>
+          <textarea
+            class="tournament-create__textarea"
+            rows="4"
+            [formField]="tournamentForm.description"
+          ></textarea>
+        </label>
       </div>
 
       <div class="tournament-create__section">

@@ -1,0 +1,75 @@
+<section class="profile">
+  @if (isLoading()) {
+    <p class="profile__hint">Загрузка…</p>
+  } @else if (loadError(); as message) {
+    <p class="profile__error">{{ message }}</p>
+  } @else {
+    <h1 class="profile__title">Профиль</h1>
+    <p class="profile__hint">Измените данные и сохраните изменения.</p>
+
+    <div class="profile__photo-row">
+      <lib-avatar alt="Фото профиля" size="lg" [name]="userFullName()" [src]="avatarUrl()" />
+
+      <label class="profile__photo-upload">
+        <input
+          accept="image/*"
+          type="file"
+          [disabled]="isUploadingPhoto()"
+          (change)="onPhotoSelected($event)"
+        />
+        {{ isUploadingPhoto() ? 'Загружаем…' : 'Загрузить фото' }}
+      </label>
+    </div>
+
+    @if (photoError(); as message) {
+      <p class="profile__error">{{ message }}</p>
+    }
+    @if (photoSuccess(); as message) {
+      <p class="profile__success">{{ message }}</p>
+    }
+
+    <form class="profile__form" novalidate (submit)="onSubmit($event)">
+      <div class="profile__row">
+        <lib-input label="Фамилия" [field]="profileForm.surname" />
+        <lib-input label="Имя" [field]="profileForm.name" />
+      </div>
+
+      <lib-input label="Отчество" [field]="profileForm.patronymic" />
+
+      <div class="profile__row">
+        <lib-input label="Дата рождения" type="date" [field]="profileForm.date_birth" />
+        <lib-input label="Телефон" type="tel" [field]="profileForm.phone" />
+      </div>
+
+      <fieldset class="profile__group">
+        <legend class="profile__label">Пол</legend>
+        <div class="profile__options">
+          @for (gender of GENDERS; track gender) {
+            <label class="profile__option">
+              <input type="radio" [formField]="profileForm.gender" [value]="gender" />
+              {{ GENDER_LABELS[gender] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="profile__row">
+        <lib-input label="Клуб" [field]="profileForm.club" />
+        <lib-input label="Город" [field]="profileForm.city" />
+      </div>
+
+      <lib-input label="Email" type="email" [field]="profileForm.username" />
+
+      @if (errorMessage(); as message) {
+        <p class="profile__error">{{ message }}</p>
+      }
+      @if (successMessage(); as message) {
+        <p class="profile__success">{{ message }}</p>
+      }
+
+      <button class="profile__submit" type="submit" [disabled]="isSaving()">
+        {{ isSaving() ? 'Сохраняем…' : 'Сохранить' }}
+      </button>
+    </form>
+  }
+</section>

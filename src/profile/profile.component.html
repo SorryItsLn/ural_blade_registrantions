@@ -1,6 +1,6 @@
 <section class="profile">
   @if (isLoading()) {
-    <p class="profile__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (loadError(); as message) {
     <p class="profile__error">{{ message }}</p>
   } @else {
@@ -10,15 +10,22 @@
     <div class="profile__photo-row">
       <lib-avatar alt="Фото профиля" size="lg" [name]="userFullName()" [src]="avatarUrl()" />
 
-      <label class="profile__photo-upload">
-        <input
-          accept="image/*"
-          type="file"
-          [disabled]="isUploadingPhoto()"
-          (change)="onPhotoSelected($event)"
-        />
+      <input
+        #photoInput
+        accept="image/*"
+        class="profile__file-input"
+        type="file"
+        [disabled]="isUploadingPhoto()"
+        (change)="onPhotoSelected($event)"
+      />
+      <lib-button
+        type="button"
+        variant="secondary"
+        [disabled]="isUploadingPhoto()"
+        (click)="photoInput.click()"
+      >
         {{ isUploadingPhoto() ? 'Загружаем…' : 'Загрузить фото' }}
-      </label>
+      </lib-button>
     </div>
 
     @if (photoError(); as message) {
@@ -41,17 +48,7 @@
         <lib-input label="Телефон" type="tel" [field]="profileForm.phone" />
       </div>
 
-      <fieldset class="profile__group">
-        <legend class="profile__label">Пол</legend>
-        <div class="profile__options">
-          @for (gender of GENDERS; track gender) {
-            <label class="profile__option">
-              <input type="radio" [formField]="profileForm.gender" [value]="gender" />
-              {{ GENDER_LABELS[gender] }}
-            </label>
-          }
-        </div>
-      </fieldset>
+      <lib-radio-group legend="Пол" [field]="profileForm.gender" [options]="GENDER_OPTIONS" />
 
       <div class="profile__row">
         <lib-input label="Клуб" [field]="profileForm.club" />
@@ -67,9 +64,9 @@
         <p class="profile__success">{{ message }}</p>
       }
 
-      <button class="profile__submit" type="submit" [disabled]="isSaving()">
+      <lib-button type="submit" [disabled]="isSaving()" [fullWidth]="true">
         {{ isSaving() ? 'Сохраняем…' : 'Сохранить' }}
-      </button>
+      </lib-button>
     </form>
   }
 </section>

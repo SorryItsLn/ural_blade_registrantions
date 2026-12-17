@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService, Tournament, TournamentApiService } from '@ural-sword/modules';
+import { UiButtonComponent, UiIconButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
 import { TournamentEditModalComponent } from '../../tournament/tournament-edit-modal';
@@ -17,7 +17,13 @@ import { RegistrationStatus, getRegistrationStatus } from '../utils';
 
 @Component({
   selector: 'app-registration-list',
-  imports: [DatePipe, RouterLink, TournamentEditModalComponent],
+  imports: [
+    DatePipe,
+    TournamentEditModalComponent,
+    UiButtonComponent,
+    UiIconButtonComponent,
+    UiLoaderComponent,
+  ],
   templateUrl: './registration-list.component.html',
   styleUrl: './registration-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, email, form, maxLength, minLength, required } from '@angular/forms/signals';
+import { email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, take } from 'rxjs';
 
@@ -19,9 +19,14 @@ import {
   UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiCheckboxComponent,
+  UiInputComponent,
+  UiRadioGroupComponent,
+} from '@ural-sword/shared-ui';
 
-import { GENDERS, GENDER_LABELS, REGISTRATION_ROUTING_BASE } from '../../registration/consts';
+import { GENDER_OPTIONS, REGISTRATION_ROUTING_BASE } from '../../registration/consts';
 import { AUTH_REGISTRATION_ERROR_FALLBACK, AUTH_ROUTING_BASE } from '../consts';
 
 type RegistrationModel = {
@@ -54,7 +59,13 @@ const createEmptyRegistration = (): RegistrationModel => ({
 
 @Component({
   selector: 'app-auth-registration',
-  imports: [FormField, RouterLink, UiInputComponent],
+  imports: [
+    RouterLink,
+    UiButtonComponent,
+    UiCheckboxComponent,
+    UiInputComponent,
+    UiRadioGroupComponent,
+  ],
   templateUrl: './auth-registration.component.html',
   styleUrl: './auth-registration.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,8 +80,7 @@ export class AuthRegistrationComponent {
 
   readonly #model = signal<RegistrationModel>(createEmptyRegistration());
 
-  protected readonly GENDERS = GENDERS;
-  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
   protected readonly SIGN_IN_URL = `/${AUTH_ROUTING_BASE}`;
   protected readonly signInQueryParams = computed(() =>
     this.returnUrl() ? { returnUrl: this.returnUrl() } : {},

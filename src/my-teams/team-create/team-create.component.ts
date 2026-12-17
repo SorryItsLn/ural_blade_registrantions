@@ -7,8 +7,8 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, applyEach, form, minLength, required } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { applyEach, form, minLength, required } from '@angular/forms/signals';
+import { Router } from '@angular/router';
 import { finalize, take } from 'rxjs';
 
 import {
@@ -19,13 +19,20 @@ import {
   TeamApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiCheckboxComponent,
+  UiInputComponent,
+  UiRadioGroupComponent,
+  UiSelectComponent,
+} from '@ural-sword/shared-ui';
 
-import { GENDERS, GENDER_LABELS } from '../../registration/consts';
+import { GENDER_OPTIONS } from '../../registration/consts';
 import {
   MY_TEAMS_BASE,
   MY_TEAMS_CREATE_ERROR_FALLBACK,
   TEAM_CAPTAIN_ERROR,
+  TEAM_NOMINATION_OPTIONS,
   TEAM_NOMINATION_TYPES,
 } from '../consts';
 import { getFightersCountError } from '../utils';
@@ -64,7 +71,13 @@ const createEmptyTeam = (): TeamFormModel => ({
 
 @Component({
   selector: 'app-team-create',
-  imports: [FormField, RouterLink, UiInputComponent],
+  imports: [
+    UiButtonComponent,
+    UiCheckboxComponent,
+    UiInputComponent,
+    UiRadioGroupComponent,
+    UiSelectComponent,
+  ],
   templateUrl: './team-create.component.html',
   styleUrl: './team-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,9 +90,8 @@ export class TeamCreateComponent {
   readonly #model = signal<TeamFormModel>(createEmptyTeam());
 
   protected readonly MY_TEAMS_URL = `/${MY_TEAMS_BASE}`;
-  protected readonly GENDERS = GENDERS;
-  protected readonly GENDER_LABELS = GENDER_LABELS;
-  protected readonly NOMINATION_TYPES = TEAM_NOMINATION_TYPES;
+  protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
+  protected readonly NOMINATION_OPTIONS = TEAM_NOMINATION_OPTIONS;
   protected readonly CAPTAIN_ERROR = TEAM_CAPTAIN_ERROR;
   protected readonly fightersCount = computed(() => this.#model().fighters.length);
   protected readonly captainsCount = computed(

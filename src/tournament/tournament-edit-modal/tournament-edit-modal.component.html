@@ -1,117 +1,86 @@
-<div
-  class="tournament-edit-modal__backdrop"
-  tabindex="-1"
-  (click)="onBackdropClick($event)"
-  (keydown.escape)="onBackdropEscape($event)"
->
-  <div
-    aria-labelledby="tournament-edit-title"
-    aria-modal="true"
-    class="tournament-edit-modal__dialog"
-    role="dialog"
-  >
-    <div class="tournament-edit-modal__header">
-      <h2 class="tournament-edit-modal__title" id="tournament-edit-title">Редактировать турнир</h2>
-      <button
-        aria-label="Закрыть"
-        class="tournament-edit-modal__close"
-        type="button"
-        (click)="close()"
-      >
-        ×
-      </button>
+<lib-modal title="Редактировать турнир" (closed)="close()">
+  <form class="tournament-edit-modal__form" (submit)="onSubmit($event)">
+    <div class="tournament-edit-modal__row">
+      <lib-input label="Название" [field]="tournamentForm.name" />
+
+      <lib-input label="Город" [field]="tournamentForm.city" />
     </div>
 
-    <form class="tournament-edit-modal__form" (submit)="onSubmit($event)">
-      <div class="tournament-edit-modal__row">
-        <lib-input label="Название" [field]="tournamentForm.name" />
+    <lib-textarea label="Описание" [field]="tournamentForm.description" />
 
-        <lib-input label="Город" [field]="tournamentForm.city" />
-      </div>
+    <div class="tournament-edit-modal__row">
+      <lib-input label="Дата начала" type="date" [field]="tournamentForm.date_start" />
 
-      <label class="tournament-edit-modal__field">
-        <span class="tournament-edit-modal__label">Описание</span>
-        <textarea
-          class="tournament-edit-modal__textarea"
-          rows="4"
-          [formField]="tournamentForm.description"
-        ></textarea>
-      </label>
+      <lib-input label="Дата окончания" type="date" [field]="tournamentForm.date_finish" />
+    </div>
 
-      <div class="tournament-edit-modal__row">
-        <lib-input label="Дата начала" type="date" [field]="tournamentForm.date_start" />
+    <div class="tournament-edit-modal__row">
+      <lib-input label="Время начала" type="time" [field]="tournamentForm.time_start" />
 
-        <lib-input label="Дата окончания" type="date" [field]="tournamentForm.date_finish" />
-      </div>
+      <lib-input label="Время окончания" type="time" [field]="tournamentForm.time_finish" />
+    </div>
 
-      <div class="tournament-edit-modal__row">
-        <lib-input label="Время начала" type="time" [field]="tournamentForm.time_start" />
-
-        <lib-input label="Время окончания" type="time" [field]="tournamentForm.time_finish" />
-      </div>
-
-      <div class="tournament-edit-modal__row">
-        <lib-input
-          label="Начало регистрации"
-          type="date"
-          [field]="tournamentForm.date_start_registration"
-        />
-
-        <lib-input
-          label="Конец регистрации"
-          type="date"
-          [field]="tournamentForm.date_finish_registration"
-        />
-      </div>
-
+    <div class="tournament-edit-modal__row">
       <lib-input
-        label="Контакт администратора"
-        type="tel"
-        [field]="tournamentForm.contact_administrator"
+        label="Начало регистрации"
+        type="date"
+        [field]="tournamentForm.date_start_registration"
       />
 
-      <div class="tournament-edit-modal__section">
-        <span class="tournament-edit-modal__label">Номинации</span>
-        <p class="tournament-edit-modal__nomination-meta">
-          Отметьте номинации, которые нужно добавить в турнир.
-        </p>
+      <lib-input
+        label="Конец регистрации"
+        type="date"
+        [field]="tournamentForm.date_finish_registration"
+      />
+    </div>
 
-        <div class="tournament-edit-modal__nominations">
-          @for (nomination of nominations(); track nomination.id) {
-            <label class="tournament-edit-modal__nomination">
-              <input
-                type="checkbox"
-                [checked]="isNominationSelected(nomination.id)"
-                [disabled]="isInTournament(nomination.id)"
-                (change)="toggleNomination(nomination.id)"
-              />
-              <span class="tournament-edit-modal__nomination-name">{{ nomination.name }}</span>
-              <span class="tournament-edit-modal__nomination-meta">
-                @if (isInTournament(nomination.id)) {
-                  Уже в турнире
-                } @else {
-                  {{ GENDER_LABELS[nomination.gender] }}
-                }
-              </span>
-            </label>
-          } @empty {
-            <span class="tournament-edit-modal__nomination-meta">Номинации не найдены.</span>
-          }
-        </div>
+    <lib-input
+      label="Контакт администратора"
+      type="tel"
+      [field]="tournamentForm.contact_administrator"
+    />
+
+    <div class="tournament-edit-modal__section">
+      <span class="tournament-edit-modal__label">Номинации</span>
+      <p class="tournament-edit-modal__nomination-meta">
+        Отметьте номинации, которые нужно добавить в турнир.
+      </p>
+
+      <div class="tournament-edit-modal__nominations">
+        @for (nomination of nominations(); track nomination.id) {
+          <label class="tournament-edit-modal__nomination">
+            <input
+              type="checkbox"
+              [checked]="isNominationSelected(nomination.id)"
+              [disabled]="isInTournament(nomination.id)"
+              (change)="toggleNomination(nomination.id)"
+            />
+            <span class="tournament-edit-modal__nomination-name">{{ nomination.name }}</span>
+            <span class="tournament-edit-modal__nomination-meta">
+              @if (isInTournament(nomination.id)) {
+                Уже в турнире
+              } @else {
+                {{ GENDER_LABELS[nomination.gender] }}
+              }
+            </span>
+          </label>
+        } @empty {
+          <span class="tournament-edit-modal__nomination-meta">Номинации не найдены.</span>
+        }
       </div>
+    </div>
 
-      @if (errorMessage(); as message) {
-        <p class="tournament-edit-modal__error">{{ message }}</p>
-      }
+    @if (errorMessage(); as message) {
+      <p class="tournament-edit-modal__error">{{ message }}</p>
+    }
 
-      <div class="tournament-edit-modal__actions">
-        <button class="tournament-edit-modal__submit" type="submit" [disabled]="isSubmitting()">
-          {{ isSubmitting() ? 'Сохраняем…' : 'Сохранить' }}
-        </button>
-        <button class="tournament-edit-modal__secondary" type="button" (click)="close()">
-          Отмена
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
+    <div class="tournament-edit-modal__actions">
+      <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
+        {{ isSubmitting() ? 'Сохраняем…' : 'Сохранить' }}
+      </lib-button>
+      <lib-button type="button" variant="secondary" [fullWidth]="true" (click)="close()">
+        Отмена
+      </lib-button>
+    </div>
+  </form>
+</lib-modal>

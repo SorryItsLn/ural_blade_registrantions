@@ -1,5 +1,4 @@
 @use 'typography';
-@use 'mixins';
 
 .not-found {
   display: flex;
@@ -10,9 +9,5 @@
 
   &__title {
     @include typography.title_h1;
-  }
-
-  &__link {
-    @include mixins.button_primary;
   }
 }

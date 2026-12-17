@@ -1,0 +1,30 @@
+@use 'mixins';
+@use 'typography';
+
+:host {
+  display: block;
+}
+
+.ui-select {
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    @include typography.form_label;
+  }
+
+  &__control {
+    @include mixins.field;
+
+    padding-right: 40px;
+    background-color: var(--bg);
+  }
+
+  &__error {
+    color: var(--error);
+    font-size: 14px;
+  }
+}

@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'mixins';
 @use 'typography';
 
 .my-teams {
@@ -20,8 +19,6 @@
   }
 
   &__create {
-    @include mixins.button_primary;
-
     flex-shrink: 0;
   }
 
@@ -73,15 +70,6 @@
     @include typography.text_muted;
     margin: 0;
     font-size: 14px;
-  }
-
-  &__edit {
-    @include mixins.button_secondary;
-
-    align-self: flex-start;
-    height: 36px;
-    padding: 0 12px;
-    font-size: 13px;
   }
 
   &__error {

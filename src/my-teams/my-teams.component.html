@@ -5,11 +5,11 @@
       <p class="my-teams__hint">Команды, которые вы создали.</p>
     </div>
 
-    <a class="my-teams__create" [routerLink]="CREATE_TEAM_URL">Создать команду</a>
+    <lib-button class="my-teams__create" [link]="CREATE_TEAM_URL">Создать команду</lib-button>
   </div>
 
   @if (isLoading()) {
-    <p class="my-teams__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (errorMessage(); as message) {
     <p class="my-teams__error">{{ message }}</p>
   } @else if (myTeams().length) {
@@ -27,9 +27,9 @@
             Бойцов: {{ team.fighters.length }} · Саппортов: {{ team.supports.length }}
           </p>
 
-          <button class="my-teams__edit" type="button" (click)="openEdit(team)">
+          <lib-button size="sm" type="button" variant="secondary" (click)="openEdit(team)">
             Редактировать
-          </button>
+          </lib-button>
         </article>
       }
     </div>

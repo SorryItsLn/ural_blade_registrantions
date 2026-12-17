@@ -6,6 +6,8 @@ export const GENDER_LABELS: Record<Gender, string> = { male: 'Мужской', f
 
 export const GENDERS = Object.keys(GENDER_LABELS) as Gender[];
 
+export const GENDER_OPTIONS = GENDERS.map((value) => ({ value, label: GENDER_LABELS[value] }));
+
 export const REGISTRATION_STATUS_LABELS: Record<RegistrationStatus, string> = {
   open: 'Регистрация открыта',
   upcoming: 'Скоро',

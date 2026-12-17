@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, take } from 'rxjs';
 
 import { NominationApiService, getApiErrorMessage } from '@ural-sword/modules';
+import { UiButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { GENDER_LABELS } from '../../registration/consts';
 import { NOMINATION_LOAD_ERROR_FALLBACK } from '../consts';
@@ -17,7 +18,7 @@ import { NominationCreateModalComponent } from '../nomination-create-modal';
 
 @Component({
   selector: 'app-nomination-page',
-  imports: [NominationCreateModalComponent],
+  imports: [NominationCreateModalComponent, UiButtonComponent, UiLoaderComponent],
   templateUrl: './nomination-page.component.html',
   styleUrl: './nomination-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

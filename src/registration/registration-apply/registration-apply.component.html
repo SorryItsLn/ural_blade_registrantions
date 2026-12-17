@@ -1,6 +1,6 @@
 <section class="registration-apply">
   @if (isLoading()) {
-    <p class="registration-apply__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (tournament(); as currentTournament) {
     <h1 class="registration-apply__title">{{ currentTournament.name }}</h1>
     @if (currentTournament.description) {
@@ -23,20 +23,21 @@
           Войдите или создайте аккаунт — личные данные подтянутся автоматически.
         </p>
         <div class="registration-apply__actions">
-          <a
-            class="registration-apply__primary"
+          <lib-button
+            [fullWidth]="true"
+            [link]="AUTH_URL"
             [queryParams]="{ returnUrl: RETURN_URL }"
-            [routerLink]="AUTH_URL"
           >
             Войти
-          </a>
-          <a
-            class="registration-apply__secondary"
+          </lib-button>
+          <lib-button
+            variant="secondary"
+            [fullWidth]="true"
+            [link]="AUTH_REGISTRATION_URL"
             [queryParams]="{ returnUrl: RETURN_URL }"
-            [routerLink]="AUTH_REGISTRATION_URL"
           >
             Создать аккаунт
-          </a>
+          </lib-button>
         </div>
       </div>
     } @else if (!user()) {
@@ -69,29 +70,23 @@
 
                 @if (group.mass) {
                   <div class="registration-apply__team-row">
-                    <label class="registration-apply__team-field">
-                      <span class="registration-apply__hint">Команда</span>
-                      <select
-                        class="registration-apply__team-select"
-                        [value]="selectedTeamId()"
-                        (change)="selectTeam($event)"
-                      >
-                        <option value="">Выберите команду</option>
-                        @for (team of captainTeams(); track team.id) {
-                          <option [selected]="team.id === selectedTeamId()" [value]="team.id">
-                            {{ team.name }}
-                          </option>
-                        }
-                      </select>
-                    </label>
+                    <lib-select
+                      class="registration-apply__team-field"
+                      label="Команда"
+                      placeholder="Выберите команду"
+                      [options]="teamOptions()"
+                      [value]="selectedTeamId()"
+                      (valueChange)="onTeamSelected($event)"
+                    />
 
-                    <button
-                      class="registration-apply__secondary registration-apply__team-create"
+                    <lib-button
+                      class="registration-apply__team-create"
                       type="button"
+                      variant="secondary"
                       (click)="openCreateTeam()"
                     >
                       Создать команду
-                    </button>
+                    </lib-button>
                   </div>
                 }
 
@@ -121,13 +116,13 @@
           <p class="registration-apply__error">{{ message }}</p>
         }
 
-        <button
-          class="registration-apply__primary"
+        <lib-button
           type="submit"
           [disabled]="isSubmitting() || !nominations().length"
+          [fullWidth]="true"
         >
           {{ isSubmitting() ? 'Отправляем…' : 'Зарегистрироваться' }}
-        </button>
+        </lib-button>
       </form>
     }
   } @else {

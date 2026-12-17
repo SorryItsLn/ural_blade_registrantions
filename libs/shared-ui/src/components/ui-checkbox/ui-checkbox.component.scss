@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.ui-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    accent-color: var(--primary);
+  }
+
+  &__label {
+    min-width: 0;
+  }
+
+  &__error {
+    color: var(--error);
+    font-size: 14px;
+  }
+
+  &_chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+
+    &:has(input:checked) {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+  }
+}

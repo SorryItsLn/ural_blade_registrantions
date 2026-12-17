@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'mixins';
 @use 'typography';
 
 .auth {
@@ -34,9 +33,6 @@
   }
 
   &__submit {
-    @include mixins.button_primary;
-
-    width: 100%;
     margin-top: 8px;
   }
 

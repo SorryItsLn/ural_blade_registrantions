@@ -3,11 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, take } from 'rxjs';
 
 import { UserTournamentApiService, getApiErrorMessage } from '@ural-sword/modules';
+import { UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
 
 @Component({
   selector: 'app-my-tournaments',
+  imports: [UiLoaderComponent],
   templateUrl: './my-tournaments.component.html',
   styleUrl: './my-tournaments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

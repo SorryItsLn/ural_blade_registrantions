@@ -1,0 +1,42 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &_outlined {
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+  }
+
+  @include bp.hover {
+    &:hover {
+      color: var(--text);
+    }
+
+    &_outlined:hover {
+      border-color: var(--border-strong);
+    }
+  }
+}

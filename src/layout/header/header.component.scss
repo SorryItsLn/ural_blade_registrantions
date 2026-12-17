@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'mixins';
 
 :host {
   display: block;
@@ -127,8 +126,6 @@
   }
 
   &__action {
-    @include mixins.button_primary;
-
     flex-shrink: 0;
   }
 

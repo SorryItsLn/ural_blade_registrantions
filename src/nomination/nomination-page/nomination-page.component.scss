@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'mixins';
 @use 'typography';
 
 .nomination-page {
@@ -20,8 +19,6 @@
   }
 
   &__create {
-    @include mixins.button_primary;
-
     flex-shrink: 0;
   }
 

@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
   computed,
   inject,
   input,
@@ -11,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, applyEach, form, minLength, required } from '@angular/forms/signals';
+import { applyEach, form, minLength, required } from '@angular/forms/signals';
 import { finalize, take } from 'rxjs';
 
 import {
@@ -23,12 +22,20 @@ import {
   TeamApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiCheckboxComponent,
+  UiInputComponent,
+  UiModalComponent,
+  UiRadioGroupComponent,
+  UiSelectComponent,
+} from '@ural-sword/shared-ui';
 
-import { GENDERS, GENDER_LABELS } from '../../registration/consts';
+import { GENDER_OPTIONS } from '../../registration/consts';
 import {
   MY_TEAMS_CREATE_ERROR_FALLBACK,
   TEAM_CAPTAIN_ERROR,
+  TEAM_NOMINATION_OPTIONS,
   TEAM_NOMINATION_TYPES,
   TEAM_UPDATE_ERROR_FALLBACK,
 } from '../consts';
@@ -79,7 +86,14 @@ const toFormModel = (team?: Team): TeamFormModel =>
 
 @Component({
   selector: 'app-team-form-modal',
-  imports: [FormField, UiInputComponent],
+  imports: [
+    UiButtonComponent,
+    UiCheckboxComponent,
+    UiInputComponent,
+    UiModalComponent,
+    UiRadioGroupComponent,
+    UiSelectComponent,
+  ],
   templateUrl: './team-form-modal.component.html',
   styleUrl: './team-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,9 +109,8 @@ export class TeamFormModalComponent {
 
   readonly #model = linkedSignal<TeamFormModel>(() => toFormModel(this.team()));
 
-  protected readonly GENDERS = GENDERS;
-  protected readonly GENDER_LABELS = GENDER_LABELS;
-  protected readonly NOMINATION_TYPES = TEAM_NOMINATION_TYPES;
+  protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
+  protected readonly NOMINATION_OPTIONS = TEAM_NOMINATION_OPTIONS;
   protected readonly CAPTAIN_ERROR = TEAM_CAPTAIN_ERROR;
   protected readonly isEdit = computed(() => !!this.team());
   protected readonly title = computed(() =>
@@ -146,26 +159,6 @@ export class TeamFormModalComponent {
     }
 
     this.closed.emit();
-  }
-
-  protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
-      this.close();
-    }
-  }
-
-  protected onBackdropEscape(event: Event): void {
-    event.stopPropagation();
-    this.close();
-  }
-
-  @HostListener('document:keydown.escape', ['$event'])
-  protected onDocumentEscape(event: Event): void {
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    this.close();
   }
 
   protected onTeamChange(): void {

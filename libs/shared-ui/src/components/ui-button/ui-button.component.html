@@ -1,0 +1,31 @@
+<ng-template #content>
+  <ng-content />
+</ng-template>
+
+@if (link(); as target) {
+  <a
+    class="ui-button"
+    [attr.aria-label]="ariaLabel()"
+    [class.ui-button_primary]="variant() === 'primary'"
+    [class.ui-button_secondary]="variant() === 'secondary'"
+    [class.ui-button_sm]="size() === 'sm'"
+    [class.ui-button_text]="variant() === 'text'"
+    [queryParams]="queryParams()"
+    [routerLink]="target"
+  >
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </a>
+} @else {
+  <button
+    class="ui-button"
+    [attr.aria-label]="ariaLabel()"
+    [class.ui-button_primary]="variant() === 'primary'"
+    [class.ui-button_secondary]="variant() === 'secondary'"
+    [class.ui-button_sm]="size() === 'sm'"
+    [class.ui-button_text]="variant() === 'text'"
+    [disabled]="disabled()"
+    [type]="type()"
+  >
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </button>
+}

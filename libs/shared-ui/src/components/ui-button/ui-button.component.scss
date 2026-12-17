@@ -1,0 +1,59 @@
+@use 'breakpoints' as bp;
+@use 'mixins';
+
+:host {
+  display: inline-flex;
+}
+
+:host(.ui-button_full) {
+  display: flex;
+  width: 100%;
+}
+
+.ui-button {
+  @include mixins.button_base;
+
+  text-decoration: none;
+
+  &_primary {
+    @include mixins.button_primary;
+  }
+
+  &_secondary {
+    @include mixins.button_secondary;
+
+    text-decoration: none;
+  }
+
+  &_sm {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  &_text {
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+
+    &:active {
+      background: transparent;
+    }
+
+    @include bp.hover {
+      &:hover:not(:disabled) {
+        color: var(--primary-hover);
+      }
+    }
+  }
+}
+
+:host(.ui-button_full) .ui-button {
+  width: 100%;
+}

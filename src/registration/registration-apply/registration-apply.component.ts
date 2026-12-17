@@ -20,6 +20,7 @@ import {
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiButtonComponent, UiLoaderComponent, UiSelectComponent } from '@ural-sword/shared-ui';
 
 import { AUTH_ROUTING_BASE, AUTH_ROUTING_LINKS } from '../../auth/consts';
 import { TeamFormModalComponent } from '../../my-teams/team-form-modal';
@@ -33,7 +34,14 @@ import { isRegistrationOpen } from '../utils';
 
 @Component({
   selector: 'app-registration-apply',
-  imports: [DatePipe, RouterLink, TeamFormModalComponent],
+  imports: [
+    DatePipe,
+    RouterLink,
+    TeamFormModalComponent,
+    UiButtonComponent,
+    UiLoaderComponent,
+    UiSelectComponent,
+  ],
   templateUrl: './registration-apply.component.html',
   styleUrl: './registration-apply.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,6 +92,9 @@ export class RegistrationApplyComponent {
 
     return user ? this.teams().filter((team) => team.creator === user.id) : [];
   });
+  protected readonly teamOptions = computed(() =>
+    this.captainTeams().map((team) => ({ value: team.id, label: team.name })),
+  );
   protected readonly nominationGroups = computed(() => {
     const nominations = this.nominations();
 
@@ -135,8 +146,8 @@ export class RegistrationApplyComponent {
     this.errorMessage.set(null);
   }
 
-  protected selectTeam(event: Event): void {
-    this.selectedTeamId.set((event.target as HTMLSelectElement).value);
+  protected onTeamSelected(teamId: string): void {
+    this.selectedTeamId.set(teamId);
     this.errorMessage.set(null);
   }
 

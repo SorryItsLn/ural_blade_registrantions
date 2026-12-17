@@ -1,0 +1,9 @@
+<label class="ui-textarea__field">
+  <span class="ui-textarea__label">{{ label() }}</span>
+  <textarea class="ui-textarea__control" [formField]="field()" [rows]="rows()"></textarea>
+  @if (fieldState().touched() && fieldState().invalid()) {
+    @for (error of fieldState().errors(); track error.kind) {
+      <span class="ui-textarea__error">{{ error.message }}</span>
+    }
+  }
+</label>

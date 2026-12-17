@@ -7,7 +7,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { finalize, forkJoin, take } from 'rxjs';
 
 import type { Team } from '@ural-sword/modules';
@@ -17,6 +16,7 @@ import {
   UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
+import { UiButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { GENDER_LABELS } from '../registration/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ERROR_FALLBACK, MY_TEAMS_ROUTING_LINKS } from './consts';
@@ -24,7 +24,7 @@ import { TeamFormModalComponent } from './team-form-modal';
 
 @Component({
   selector: 'app-my-teams',
-  imports: [RouterLink, TeamFormModalComponent],
+  imports: [TeamFormModalComponent, UiButtonComponent, UiLoaderComponent],
   templateUrl: './my-teams.component.html',
   styleUrl: './my-teams.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

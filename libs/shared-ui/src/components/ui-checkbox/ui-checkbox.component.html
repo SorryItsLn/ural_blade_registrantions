@@ -1,0 +1,11 @@
+<label class="ui-checkbox" [class.ui-checkbox_chip]="variant() === 'chip'">
+  <input type="checkbox" [formField]="field()" (change)="changed.emit()" />
+  <span class="ui-checkbox__label"
+    ><ng-content>{{ label() }}</ng-content></span
+  >
+</label>
+@if (fieldState().touched() && fieldState().invalid()) {
+  @for (error of fieldState().errors(); track error.kind) {
+    <span class="ui-checkbox__error">{{ error.message }}</span>
+  }
+}

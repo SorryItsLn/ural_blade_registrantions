@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'mixins';
 @use 'typography';
 
 .tournament-create {
@@ -41,25 +40,6 @@
     font-size: 13px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-  }
-
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__label {
-    @include typography.form_label;
-  }
-
-  &__textarea {
-    @include mixins.field;
-
-    height: auto;
-    min-height: 120px;
-    padding: var(--padding-sm);
-    resize: vertical;
   }
 
   &__row {
@@ -123,18 +103,6 @@
 
   &__hint + &__actions {
     margin-top: 24px;
-  }
-
-  &__submit {
-    @include mixins.button_primary;
-
-    width: 100%;
-  }
-
-  &__secondary {
-    @include mixins.button_secondary;
-
-    width: 100%;
   }
 
   @include bp.mobile {

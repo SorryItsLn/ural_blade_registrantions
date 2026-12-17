@@ -7,7 +7,7 @@
   }
 
   @if (isLoading()) {
-    <p class="registration-list__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (tournaments().length) {
     <div class="registration-list__grid">
       @for (tournament of tournaments(); track tournament.id) {
@@ -28,10 +28,9 @@
               </span>
 
               @if (isAdmin()) {
-                <button
-                  aria-label="Редактировать турнир"
-                  class="registration-list__edit"
-                  type="button"
+                <lib-icon-button
+                  ariaLabel="Редактировать турнир"
+                  variant="outlined"
                   (click)="openEdit(tournament)"
                 >
                   <svg
@@ -48,7 +47,7 @@
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
                   </svg>
-                </button>
+                </lib-icon-button>
               }
             </div>
           </div>
@@ -71,9 +70,7 @@
 
           <div class="registration-list__actions">
             @if (status === 'open') {
-              <a class="registration-list__link" [routerLink]="[APPLY_URL, tournament.id]">
-                Зарегистрироваться
-              </a>
+              <lib-button [link]="[APPLY_URL, tournament.id]">Зарегистрироваться</lib-button>
             } @else if (status === 'upcoming') {
               <span class="registration-list__note">
                 Старт регистрации {{ tournament.date_start_registration | date: 'd MMMM' }}
@@ -83,9 +80,9 @@
             }
 
             @if (isAdmin()) {
-              <a class="registration-list__info" [routerLink]="[REGISTRATIONS_URL, tournament.id]">
+              <lib-button size="sm" variant="secondary" [link]="[REGISTRATIONS_URL, tournament.id]">
                 О турнире
-              </a>
+              </lib-button>
             }
           </div>
         </article>

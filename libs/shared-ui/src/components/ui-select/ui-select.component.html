@@ -1,0 +1,33 @@
+<label class="ui-select__field">
+  <span class="ui-select__label">{{ label() }}</span>
+
+  @if (field(); as field) {
+    <select class="ui-select__control" [formField]="field" (change)="onValueChange($event)">
+      @if (placeholder(); as placeholder) {
+        <option value="">{{ placeholder }}</option>
+      }
+      @for (option of options(); track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+
+    @if (fieldState(); as state) {
+      @if (state.touched() && state.invalid()) {
+        @for (error of state.errors(); track error.kind) {
+          <span class="ui-select__error">{{ error.message }}</span>
+        }
+      }
+    }
+  } @else {
+    <select class="ui-select__control" [value]="value()" (change)="onValueChange($event)">
+      @if (placeholder(); as placeholder) {
+        <option value="" [selected]="value() === ''">{{ placeholder }}</option>
+      }
+      @for (option of options(); track option.value) {
+        <option [selected]="option.value === value()" [value]="option.value">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  }
+</label>

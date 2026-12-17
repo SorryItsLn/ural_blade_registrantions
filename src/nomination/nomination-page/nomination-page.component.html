@@ -5,9 +5,9 @@
       <p class="nomination-page__hint">Просмотр и создание номинаций турниров.</p>
     </div>
 
-    <button class="nomination-page__create" type="button" (click)="openCreate()">
+    <lib-button class="nomination-page__create" type="button" (click)="openCreate()">
       Создать номинацию
-    </button>
+    </lib-button>
   </div>
 
   @if (successMessage(); as message) {
@@ -16,7 +16,7 @@
 
   <section class="nomination-page__list-section">
     @if (isLoading()) {
-      <p class="nomination-page__hint">Загрузка…</p>
+      <lib-loader />
     } @else if (loadErrorMessage(); as message) {
       <p class="nomination-page__error">{{ message }}</p>
     } @else if (nominationGroups().length) {

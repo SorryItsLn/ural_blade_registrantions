@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, take } from 'rxjs';
 
 import { AuthService, getApiErrorMessage } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import { UiButtonComponent, UiInputComponent } from '@ural-sword/shared-ui';
 
 import { REGISTRATION_ROUTING_BASE } from '../registration';
 import { AUTH_LOGIN_ERROR_FALLBACK, AUTH_ROUTING_BASE, AUTH_ROUTING_LINKS } from './consts';
@@ -22,7 +22,7 @@ type LoginData = { email: string; password: string };
 
 @Component({
   selector: 'app-auth',
-  imports: [RouterLink, UiInputComponent],
+  imports: [RouterLink, UiButtonComponent, UiInputComponent],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

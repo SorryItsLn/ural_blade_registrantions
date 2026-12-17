@@ -9,9 +9,9 @@
       <p class="auth__error">{{ message }}</p>
     }
 
-    <button class="auth__submit" type="submit" [disabled]="isSubmitting()">
+    <lib-button class="auth__submit" type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
       {{ isSubmitting() ? 'Входим…' : 'Войти' }}
-    </button>
+    </lib-button>
   </form>
 
   <p class="auth__hint">

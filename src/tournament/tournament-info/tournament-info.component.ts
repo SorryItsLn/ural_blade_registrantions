@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
 
 import { RegistrationApiService } from '@ural-sword/modules';
+import { UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { REGISTRATION_ROUTING_BASE } from '../../registration/consts';
 
 @Component({
   selector: 'app-tournament-info',
-  imports: [RouterLink],
+  imports: [RouterLink, UiLoaderComponent],
   templateUrl: './tournament-info.component.html',
   styleUrl: './tournament-info.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

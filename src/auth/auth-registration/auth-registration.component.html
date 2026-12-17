@@ -22,17 +22,12 @@
       [field]="registrationForm.date_birth"
     />
 
-    <fieldset class="auth-registration__group">
-      <legend class="auth-registration__label">Пол</legend>
-      <div class="auth-registration__options">
-        @for (gender of GENDERS; track gender) {
-          <label class="auth-registration__option">
-            <input type="radio" [formField]="registrationForm.gender" [value]="gender" />
-            {{ GENDER_LABELS[gender] }}
-          </label>
-        }
-      </div>
-    </fieldset>
+    <lib-radio-group
+      legend="Пол"
+      variant="plain"
+      [field]="registrationForm.gender"
+      [options]="GENDER_OPTIONS"
+    />
 
     <lib-input label="Клуб" [field]="registrationForm.club" />
 
@@ -54,25 +49,22 @@
       [field]="registrationForm.password"
     />
 
-    <div class="auth-registration__field">
-      <label class="auth-registration__consent">
-        <input type="checkbox" [formField]="registrationForm.consent" />
-        <span>Согласен на обработку персональных данных</span>
-      </label>
-      @if (registrationForm.consent().touched() && registrationForm.consent().invalid()) {
-        @for (error of registrationForm.consent().errors(); track error.kind) {
-          <span class="auth-registration__error">{{ error.message }}</span>
-        }
-      }
-    </div>
+    <lib-checkbox [field]="registrationForm.consent">
+      Согласен на обработку персональных данных
+    </lib-checkbox>
 
     @if (errorMessage(); as message) {
       <p class="auth-registration__error">{{ message }}</p>
     }
 
-    <button class="auth-registration__submit" type="submit" [disabled]="isSubmitting()">
+    <lib-button
+      class="auth-registration__submit"
+      type="submit"
+      [disabled]="isSubmitting()"
+      [fullWidth]="true"
+    >
       Зарегистрироваться
-    </button>
+    </lib-button>
   </form>
 
   <p class="auth-registration__hint auth-registration__hint_footer">

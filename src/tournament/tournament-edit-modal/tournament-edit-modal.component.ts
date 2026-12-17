@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
   computed,
   inject,
   input,
@@ -11,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, form, minLength, required, validate } from '@angular/forms/signals';
+import { form, minLength, required, validate } from '@angular/forms/signals';
 import { catchError, finalize, of, take } from 'rxjs';
 
 import {
@@ -21,7 +20,12 @@ import {
   UpdateTournamentRequest,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiInputComponent,
+  UiModalComponent,
+  UiTextareaComponent,
+} from '@ural-sword/shared-ui';
 
 import { GENDER_LABELS } from '../../registration/consts';
 import { TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
@@ -64,7 +68,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
 
 @Component({
   selector: 'app-tournament-edit-modal',
-  imports: [FormField, UiInputComponent],
+  imports: [UiButtonComponent, UiInputComponent, UiModalComponent, UiTextareaComponent],
   templateUrl: './tournament-edit-modal.component.html',
   styleUrl: './tournament-edit-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -163,26 +167,6 @@ export class TournamentEditModalComponent {
     }
 
     this.closed.emit();
-  }
-
-  protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
-      this.close();
-    }
-  }
-
-  protected onBackdropEscape(event: Event): void {
-    event.stopPropagation();
-    this.close();
-  }
-
-  @HostListener('document:keydown.escape', ['$event'])
-  protected onDocumentEscape(event: Event): void {
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    this.close();
   }
 
   protected isInTournament(id: string): boolean {

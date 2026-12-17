@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, email, form, maxLength, minLength, required } from '@angular/forms/signals';
+import { email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { finalize, switchMap, take } from 'rxjs';
 
 import {
@@ -18,10 +18,16 @@ import {
   UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiAvatarComponent, UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiAvatarComponent,
+  UiButtonComponent,
+  UiInputComponent,
+  UiLoaderComponent,
+  UiRadioGroupComponent,
+} from '@ural-sword/shared-ui';
 
 import { buildAvatarUrl } from '../app/media-url';
-import { GENDERS, GENDER_LABELS } from '../registration/consts';
+import { GENDER_OPTIONS } from '../registration/consts';
 import {
   PROFILE_LOAD_ERROR_FALLBACK,
   PROFILE_PHOTO_ERROR_FALLBACK,
@@ -66,7 +72,13 @@ const toProfileModel = (user: User): ProfileModel => ({
 
 @Component({
   selector: 'app-profile',
-  imports: [FormField, UiAvatarComponent, UiInputComponent],
+  imports: [
+    UiAvatarComponent,
+    UiButtonComponent,
+    UiInputComponent,
+    UiLoaderComponent,
+    UiRadioGroupComponent,
+  ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,8 +90,7 @@ export class ProfileComponent {
 
   readonly #model = signal<ProfileModel>(createEmptyProfile());
 
-  protected readonly GENDERS = GENDERS;
-  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
   protected readonly user = this.#userService.userMe;
   protected readonly avatarUrl = computed(() => buildAvatarUrl(this.user()?.avatar_photo));
   protected readonly userFullName = computed(() => {

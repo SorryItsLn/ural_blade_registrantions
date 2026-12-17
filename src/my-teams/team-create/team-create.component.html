@@ -8,47 +8,27 @@
 
       <lib-input label="Название" [field]="teamForm.name" />
 
-      <fieldset class="team-create__group">
-        <legend class="team-create__label">Пол</legend>
-        <div class="team-create__options">
-          @for (gender of GENDERS; track gender) {
-            <label class="team-create__option">
-              <input
-                type="radio"
-                [formField]="teamForm.gender"
-                [value]="gender"
-                (change)="onTeamChange()"
-              />
-              {{ GENDER_LABELS[gender] }}
-            </label>
-          }
-        </div>
-      </fieldset>
+      <lib-radio-group
+        legend="Пол"
+        [field]="teamForm.gender"
+        [options]="GENDER_OPTIONS"
+        (changed)="onTeamChange()"
+      />
 
-      <label class="team-create__field">
-        <span class="team-create__label">Тип команды</span>
-        <select
-          class="team-create__input team-create__select"
-          [formField]="teamForm.nomination_type"
-        >
-          @for (type of NOMINATION_TYPES; track type) {
-            <option [value]="type">{{ type }}</option>
-          }
-        </select>
-        @if (teamForm.nomination_type().touched() && teamForm.nomination_type().invalid()) {
-          @for (error of teamForm.nomination_type().errors(); track error.kind) {
-            <span class="team-create__error">{{ error.message }}</span>
-          }
-        }
-      </label>
+      <lib-select
+        label="Тип команды"
+        [field]="teamForm.nomination_type"
+        [options]="NOMINATION_OPTIONS"
+        (valueChange)="onTeamChange()"
+      />
     </div>
 
     <div class="team-create__section">
       <div class="team-create__section-header">
         <h2 class="team-create__section-title">Бойцы</h2>
-        <button class="team-create__add" type="button" (click)="addFighter()">
+        <lib-button type="button" variant="text" (click)="addFighter()">
           Добавить бойца
-        </button>
+        </lib-button>
       </div>
 
       @if (fightersCountError(); as message) {
@@ -63,14 +43,14 @@
         <div class="team-create__member">
           <div class="team-create__member-header">
             <span class="team-create__label">Боец {{ $index + 1 }}</span>
-            <button
-              class="team-create__remove"
+            <lib-button
               type="button"
+              variant="text"
               [disabled]="fightersCount() <= 1"
               (click)="removeFighter($index)"
             >
               Удалить
-            </button>
+            </lib-button>
           </div>
 
           <div class="team-create__row">
@@ -88,36 +68,40 @@
           <div class="team-create__row">
             <lib-input label="Дата рождения" type="date" [field]="fighter.birth_date" />
 
-            <label class="team-create__option team-create__captain">
-              <input type="checkbox" [formField]="fighter.is_captain" (change)="onTeamChange()" />
+            <lib-checkbox
+              class="team-create__captain"
+              variant="chip"
+              [field]="fighter.is_captain"
+              (changed)="onTeamChange()"
+            >
               Капитан
-            </label>
+            </lib-checkbox>
           </div>
         </div>
       }
 
       <div class="team-create__section-footer">
-        <button class="team-create__add" type="button" (click)="addFighter()">
+        <lib-button type="button" variant="text" (click)="addFighter()">
           Добавить бойца
-        </button>
+        </lib-button>
       </div>
     </div>
 
     <div class="team-create__section">
       <div class="team-create__section-header">
         <h2 class="team-create__section-title">Саппорты</h2>
-        <button class="team-create__add" type="button" (click)="addSupport()">
+        <lib-button type="button" variant="text" (click)="addSupport()">
           Добавить саппорта
-        </button>
+        </lib-button>
       </div>
 
       @for (support of teamForm.supports; track $index) {
         <div class="team-create__member">
           <div class="team-create__member-header">
             <span class="team-create__label">Саппорт {{ $index + 1 }}</span>
-            <button class="team-create__remove" type="button" (click)="removeSupport($index)">
+            <lib-button type="button" variant="text" (click)="removeSupport($index)">
               Удалить
-            </button>
+            </lib-button>
           </div>
 
           <div class="team-create__row">
@@ -142,10 +126,10 @@
     }
 
     <div class="team-create__actions">
-      <button class="team-create__submit" type="submit" [disabled]="isSubmitting()">
+      <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
         {{ isSubmitting() ? 'Создаём…' : 'Создать команду' }}
-      </button>
-      <a class="team-create__secondary" [routerLink]="MY_TEAMS_URL">Отмена</a>
+      </lib-button>
+      <lib-button variant="secondary" [fullWidth]="true" [link]="MY_TEAMS_URL">Отмена</lib-button>
     </div>
   </form>
 </div>

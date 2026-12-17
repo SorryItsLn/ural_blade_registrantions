@@ -1,0 +1,56 @@
+@use 'breakpoints' as bp;
+@use 'typography';
+
+:host {
+  display: contents;
+}
+
+.ui-modal {
+  &__backdrop {
+    display: flex;
+    z-index: 100;
+    position: fixed;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  &__dialog {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    overflow-y: auto;
+    gap: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+
+    &_sm {
+      max-width: 420px;
+    }
+
+    &_lg {
+      max-width: 760px;
+    }
+
+    @include bp.mobile {
+      padding: 20px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    @include typography.title_h2;
+  }
+}

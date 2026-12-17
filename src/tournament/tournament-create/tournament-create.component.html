@@ -4,10 +4,10 @@
     <p class="tournament-create__hint">Данные сохранены, турнир добавлен в список.</p>
 
     <div class="tournament-create__actions">
-      <button class="tournament-create__submit" type="button" (click)="createAnother()">
+      <lib-button type="button" [fullWidth]="true" (click)="createAnother()">
         Создать ещё
-      </button>
-      <a class="tournament-create__secondary" [routerLink]="HOME_ROUTE">На главную</a>
+      </lib-button>
+      <lib-button variant="secondary" [fullWidth]="true" [link]="HOME_ROUTE">На главную</lib-button>
     </div>
   } @else {
     <h1 class="tournament-create__title">Новый турнир</h1>
@@ -21,14 +21,7 @@
 
         <lib-input label="Город" [field]="tournamentForm.city" />
 
-        <label class="tournament-create__field">
-          <span class="tournament-create__label">Описание</span>
-          <textarea
-            class="tournament-create__textarea"
-            rows="4"
-            [formField]="tournamentForm.description"
-          ></textarea>
-        </label>
+        <lib-textarea label="Описание" [field]="tournamentForm.description" />
       </div>
 
       <div class="tournament-create__section">
@@ -102,12 +95,12 @@
       }
 
       <div class="tournament-create__actions">
-        <button class="tournament-create__submit" type="submit" [disabled]="isSubmitting()">
+        <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
           Создать турнир
-        </button>
-        <button class="tournament-create__secondary" type="button" (click)="resetForm()">
+        </lib-button>
+        <lib-button type="button" variant="secondary" [fullWidth]="true" (click)="resetForm()">
           Очистить
-        </button>
+        </lib-button>
       </div>
     </form>
   }

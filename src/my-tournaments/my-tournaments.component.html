@@ -3,7 +3,7 @@
   <p class="my-tournaments__hint">Турниры, на которые вы зарегистрированы.</p>
 
   @if (isLoading()) {
-    <p class="my-tournaments__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (errorMessage(); as message) {
     <p class="my-tournaments__error">{{ message }}</p>
   } @else if (tournaments().length) {

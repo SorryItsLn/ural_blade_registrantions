@@ -1,5 +1,4 @@
 @use 'typography';
-@use 'mixins';
 
 .registration-success {
   display: flex;
@@ -14,9 +13,5 @@
 
   &__text {
     @include typography.text_muted;
-  }
-
-  &__link {
-    @include mixins.button_primary;
   }
 }

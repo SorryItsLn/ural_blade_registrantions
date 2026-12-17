@@ -2,13 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
   inject,
   output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormField, form, minLength, required } from '@angular/forms/signals';
+import { form, minLength, required } from '@angular/forms/signals';
 import { finalize, take } from 'rxjs';
 
 import {
@@ -17,9 +16,15 @@ import {
   NominationApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiInputComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiCheckboxComponent,
+  UiInputComponent,
+  UiModalComponent,
+  UiRadioGroupComponent,
+} from '@ural-sword/shared-ui';
 
-import { GENDERS, GENDER_LABELS } from '../../registration/consts';
+import { GENDER_OPTIONS } from '../../registration/consts';
 import { NOMINATION_CREATE_ERROR_FALLBACK } from '../consts';
 
 type NominationModel = { name: string; gender: Gender; mass: boolean };
@@ -28,7 +33,13 @@ const createEmptyNomination = (): NominationModel => ({ name: '', gender: 'male'
 
 @Component({
   selector: 'app-nomination-create-modal',
-  imports: [FormField, UiInputComponent],
+  imports: [
+    UiButtonComponent,
+    UiCheckboxComponent,
+    UiInputComponent,
+    UiModalComponent,
+    UiRadioGroupComponent,
+  ],
   templateUrl: './nomination-create-modal.component.html',
   styleUrl: './nomination-create-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,8 +53,7 @@ export class NominationCreateModalComponent {
 
   readonly #model = signal<NominationModel>(createEmptyNomination());
 
-  protected readonly GENDERS = GENDERS;
-  protected readonly GENDER_LABELS = GENDER_LABELS;
+  protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly nominationForm = form(this.#model, (path) => {
@@ -57,26 +67,6 @@ export class NominationCreateModalComponent {
     }
 
     this.closed.emit();
-  }
-
-  protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
-      this.close();
-    }
-  }
-
-  protected onBackdropEscape(event: Event): void {
-    event.stopPropagation();
-    this.close();
-  }
-
-  @HostListener('document:keydown.escape', ['$event'])
-  protected onDocumentEscape(event: Event): void {
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    this.close();
   }
 
   protected onSubmit(event: Event): void {

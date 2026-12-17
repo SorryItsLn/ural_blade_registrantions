@@ -1,6 +1,6 @@
 <section class="tournament-info">
   @if (isLoading()) {
-    <p class="tournament-info__hint">Загрузка…</p>
+    <lib-loader />
   } @else if (registrationData(); as data) {
     <a class="tournament-info__back" [routerLink]="TOURNAMENTS_URL">К списку турниров</a>
 

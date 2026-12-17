@@ -1,0 +1,44 @@
+@use 'mixins';
+@use 'typography';
+
+:host {
+  display: block;
+}
+
+.ui-textarea {
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    @include typography.form_label;
+  }
+
+  &__control {
+    @include mixins.field;
+
+    height: auto;
+    min-height: 120px;
+    padding: var(--padding-sm);
+    background-color: var(--bg);
+    resize: vertical;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus {
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: var(--error);
+    }
+  }
+
+  &__error {
+    color: var(--error);
+    font-size: 14px;
+  }
+}

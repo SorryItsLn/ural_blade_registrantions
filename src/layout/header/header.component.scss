@@ -2,13 +2,15 @@
 
 :host {
   display: block;
+  z-index: 50;
+  position: sticky;
+  top: 0;
   border-bottom: 1px solid var(--border);
   background-color: var(--surface);
 }
 
 .header {
   display: flex;
-  z-index: 50;
   position: relative;
   align-items: center;
   justify-content: space-between;
@@ -18,6 +20,19 @@
   padding-top: env(safe-area-inset-top);
   gap: 16px;
 
+  &__left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
   &__logo {
     flex-shrink: 0;
     color: var(--primary-text);
@@ -25,12 +40,7 @@
     font-size: 22px;
     font-family: var(--font-display);
     text-decoration: none;
-  }
-
-  &__nav {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+    white-space: nowrap;
   }
 
   &__burger {
@@ -45,6 +55,10 @@
     border: 0;
     background: transparent;
     cursor: pointer;
+
+    @include bp.below-desktop {
+      display: flex;
+    }
 
     &:focus-visible {
       outline: 2px solid var(--primary);
@@ -125,54 +139,25 @@
     }
   }
 
-  &__action {
-    flex-shrink: 0;
-    color: var(--primary);
-
-    @include bp.hover {
-      &:hover {
-        color: var(--primary-hover);
-      }
-    }
-  }
-
   @include bp.mobile {
     height: var(--header-height);
     padding-right: 16px;
     padding-left: 16px;
 
+    &__left {
+      gap: 10px;
+    }
+
+    &__actions {
+      gap: 12px;
+    }
+
     &__logo {
       font-size: 18px;
     }
 
-    &__burger {
-      display: flex;
-    }
-
-    &__nav {
+    &__profile-name {
       display: none;
-      position: absolute;
-      top: 100%;
-      right: 0;
-      left: 0;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 12px 16px 16px;
-      gap: 4px;
-      border-bottom: 1px solid var(--border);
-      background-color: var(--surface);
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
-
-      &_open {
-        display: flex;
-      }
-    }
-
-    &__link,
-    &__profile {
-      padding: 10px 0;
-      font-size: 16px;
-      text-align: left;
     }
   }
 }

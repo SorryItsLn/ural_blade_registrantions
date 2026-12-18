@@ -1,0 +1,52 @@
+<div class="home">
+  <section class="home__hero">
+    <p class="home__eyebrow">ИСБ Регистрация</p>
+    <h1 class="home__title">Турниры рядом — в пару кликов</h1>
+    <p class="home__text">
+      ИСБ Регистрация помогает находить турниры по историческому средневековому бою,
+      регистрироваться на них и собирать команду.
+    </p>
+
+    <div class="home__actions">
+      <lib-button [link]="TOURNAMENTS_ROUTE">Посмотреть турниры</lib-button>
+      <lib-button
+        variant="secondary"
+        [link]="createTeamLink()"
+        [queryParams]="createTeamQueryParams()"
+      >
+        Создать команду
+      </lib-button>
+    </div>
+  </section>
+
+  <section aria-label="Возможности сервиса" class="home__features">
+    @for (feature of features; track feature.title) {
+      <article class="home__feature">
+        <h2 class="home__feature-title">{{ feature.title }}</h2>
+        <p class="home__feature-text">{{ feature.text }}</p>
+      </article>
+    }
+  </section>
+
+  <section aria-label="Ближайшие турниры" class="home__upcoming">
+    <div class="home__section-header">
+      <h2 class="home__section-title">Ближайшие турниры</h2>
+      <a class="home__all-link" [routerLink]="TOURNAMENTS_ROUTE">Все турниры →</a>
+    </div>
+
+    @if (upcomingTournaments().length) {
+      <div class="home__tournaments">
+        @for (tournament of upcomingTournaments(); track tournament.id) {
+          <a class="home__tournament" [routerLink]="[APPLY_URL, tournament.id]">
+            <h3 class="home__tournament-name">{{ tournament.name }}</h3>
+            <p class="home__tournament-meta">
+              {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM y' }}
+            </p>
+          </a>
+        }
+      </div>
+    } @else if (!isLoading()) {
+      <p class="home__empty">Пока нет актуальных турниров.</p>
+    }
+  </section>
+</div>

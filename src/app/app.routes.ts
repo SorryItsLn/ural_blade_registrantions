@@ -10,7 +10,11 @@ import { REGISTRATION_ROUTING_BASE } from '../registration/consts';
 import { TOURNAMENT_BASE } from '../tournament/consts';
 
 export const appRoutes: Routes = [
-  { path: '', redirectTo: `/${REGISTRATION_ROUTING_BASE}`, pathMatch: 'full' },
+  {
+    path: '',
+    data: { fullWidth: true },
+    loadComponent: async () => (await import('../home')).HomeComponent,
+  },
   {
     path: REGISTRATION_ROUTING_BASE,
     loadChildren: async () => (await import('../registration')).registrationRoutes,

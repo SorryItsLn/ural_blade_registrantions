@@ -1,6 +1,13 @@
 <div class="main-layout">
-  <app-header />
-  <main class="main-layout__content">
-    <router-outlet />
-  </main>
+  <app-header
+    [isMenuOpen]="isSidebarOpen()"
+    (menuClose)="closeSidebar()"
+    (menuToggle)="toggleSidebar()"
+  />
+  <div class="main-layout__body">
+    <app-sidebar [isOpen]="isSidebarOpen()" (closed)="closeSidebar()" />
+    <main class="main-layout__content" [class.main-layout__content_full]="fullWidth()">
+      <router-outlet />
+    </main>
+  </div>
 </div>

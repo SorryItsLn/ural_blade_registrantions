@@ -14,6 +14,12 @@
         @let status = getStatus(tournament);
 
         <article class="registration-list__card">
+          <a
+            class="registration-list__card-link"
+            [attr.aria-label]="'Открыть турнир ' + tournament.name"
+            [routerLink]="[APPLY_URL, tournament.id]"
+          ></a>
+
           <div class="registration-list__header">
             <span class="registration-list__number">{{ $index + 1 }}</span>
 

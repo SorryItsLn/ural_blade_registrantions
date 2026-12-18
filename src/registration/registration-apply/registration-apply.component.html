@@ -92,16 +92,29 @@
 
                 <div class="registration-apply__nominations">
                   @for (nomination of group.nominations; track nomination.name) {
-                    <label class="registration-apply__nomination">
+                    <label
+                      class="registration-apply__nomination"
+                      [class.registration-apply__nomination_registered]="
+                        isNominationRegistered(nomination.id)
+                      "
+                    >
                       <input
                         type="checkbox"
-                        [checked]="isNominationSelected(nomination.name)"
+                        [checked]="
+                          !isNominationRegistered(nomination.id) &&
+                          isNominationSelected(nomination.name)
+                        "
+                        [disabled]="isNominationRegistered(nomination.id)"
                         (change)="toggleNomination(nomination.name)"
                       />
                       <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
-                      <span class="registration-apply__nomination-meta">
-                        {{ GENDER_LABELS[nomination.gender] }}
-                      </span>
+                      @if (isNominationRegistered(nomination.id)) {
+                        <span class="registration-apply__registered">Вы сюда уже записаны</span>
+                      } @else {
+                        <span class="registration-apply__nomination-meta">
+                          {{ GENDER_LABELS[nomination.gender] }}
+                        </span>
+                      }
                     </label>
                   }
                 </div>

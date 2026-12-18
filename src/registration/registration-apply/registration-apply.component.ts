@@ -72,6 +72,16 @@ export class RegistrationApplyComponent {
     { initialValue: this.#authService.isAuth() ? undefined : null },
   );
 
+  readonly #registrationData = toSignal(
+    toObservable(this.tournamentId).pipe(
+      switchMap((id) =>
+        id && this.#authService.isAuth() ?
+          this.#registrationService.listRegistrationTournament(id).pipe(catchError(() => of(null)))
+        : of(null),
+      ),
+    ),
+  );
+
   readonly #selectedNominationNames = signal<string[]>([]);
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
@@ -95,6 +105,31 @@ export class RegistrationApplyComponent {
   protected readonly teamOptions = computed(() =>
     this.captainTeams().map((team) => ({ value: team.id, label: team.name })),
   );
+  protected readonly registeredNominationIds = computed(() => {
+    const data = this.#registrationData();
+    const user = this.user();
+    const ids = new Set<string>();
+
+    if (!data || !user) {
+      return ids;
+    }
+
+    const teamIds = new Set(this.captainTeams().map((team) => team.id));
+
+    for (const nomination of data.nomination_single ?? []) {
+      if (nomination.users.some((entry) => entry.user_id === user.id)) {
+        ids.add(nomination.nomination_id);
+      }
+    }
+
+    for (const nomination of data.nomination_mass ?? []) {
+      if (nomination.teams.some((team) => teamIds.has(team.team_id))) {
+        ids.add(nomination.nomination_id);
+      }
+    }
+
+    return ids;
+  });
   protected readonly nominationGroups = computed(() => {
     const nominations = this.nominations();
 
@@ -135,6 +170,10 @@ export class RegistrationApplyComponent {
 
   protected isNominationSelected(id: string): boolean {
     return this.#selectedNominationNames().includes(id);
+  }
+
+  protected isNominationRegistered(id: string): boolean {
+    return this.registeredNominationIds().has(id);
   }
 
   protected toggleNomination(id: string): void {
@@ -190,9 +229,13 @@ export class RegistrationApplyComponent {
     }
 
     const nominationNames = this.#selectedNominationNames();
+    const registeredNominationIds = this.registeredNominationIds();
     const selectedNominations = this.#nominationService
       .nominationsEntities()
-      .filter((nomination) => nominationNames.includes(nomination.name));
+      .filter(
+        (nomination) =>
+          nominationNames.includes(nomination.name) && !registeredNominationIds.has(nomination.id),
+      );
     const individualNominations = selectedNominations.filter((nomination) => !nomination.mass);
     const massNominations = selectedNominations.filter((nomination) => nomination.mass === true);
     const teamId = this.selectedTeamId();

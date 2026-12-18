@@ -102,6 +102,21 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+
+    &_registered {
+      flex-wrap: wrap;
+      background-color: var(--success-light);
+      cursor: default;
+    }
+  }
+
+  &__registered {
+    flex-basis: 100%;
+    padding-left: 21px;
+    color: var(--success);
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   &__nomination-name {

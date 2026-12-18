@@ -15,12 +15,6 @@
 
 .registration-apply {
   width: 100%;
-  max-width: 640px;
-  margin: 48px auto 0;
-  padding: 32px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
 
   &__title {
     @include typography.title_h2;
@@ -36,6 +30,53 @@
 
   &__hint {
     @include typography.text_muted;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  &__info-nominations {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+    padding: 20px;
+    gap: 16px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  &__info-title {
+    margin: 0;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  &__info-group {
+    display: flex;
+    flex-direction: column;
+    margin-left: 8px;
+    gap: 12px;
+  }
+
+  &__info-group-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__register {
+    margin-top: 24px;
   }
 
   &__prompt {
@@ -79,10 +120,29 @@
     min-width: 200px;
   }
 
+  &__gender-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__gender-title {
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
   &__nominations {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+
+    &_preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   }
 
   &__nomination {

@@ -9,7 +9,7 @@
   } @else if (tournaments().length) {
     <div class="my-tournaments__list">
       @for (tournament of tournaments(); track tournament.tournament_id) {
-        <article class="my-tournaments__card">
+        <a class="my-tournaments__card" [routerLink]="[APPLY_URL, tournament.tournament_id]">
           <h2 class="my-tournaments__name">{{ tournament.tournament }}</h2>
 
           @if (tournament.nominations.length) {
@@ -21,7 +21,7 @@
           } @else {
             <p class="my-tournaments__hint">Номинации не указаны.</p>
           }
-        </article>
+        </a>
       }
     </div>
   } @else {

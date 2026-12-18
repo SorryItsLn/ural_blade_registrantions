@@ -14,6 +14,7 @@ export const registrationRoutes: Routes = [
   },
   {
     path: `${REGISTRATION_ROUTING_LINKS.APPLY}/:${REGISTRATION_TOURNAMENT_PARAM}`,
+    data: { fullWidth: true },
     loadComponent: async () => (await import('./registration-apply')).RegistrationApplyComponent,
   },
 ];

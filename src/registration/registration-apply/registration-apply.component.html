@@ -6,12 +6,47 @@
     @if (currentTournament.description) {
       <p class="registration-apply__description">{{ currentTournament.description }}</p>
     }
-    <p class="registration-apply__hint">
-      {{ currentTournament.city }} · {{ currentTournament.date_start | date: 'd MMMM y' }}
-    </p>
-    <p class="registration-apply__hint">
-      Регистрация до {{ currentTournament.date_finish_registration | date: 'd MMMM' }}
-    </p>
+    <div class="registration-apply__badges">
+      <lib-badge tone="sage">
+        <lib-icon aria-hidden="true" [icon]="MAP_PIN_ICON" [size]="14" />
+        {{ currentTournament.city }}
+      </lib-badge>
+      <lib-badge tone="amber">
+        <lib-icon aria-hidden="true" [icon]="CALENDAR_ICON" [size]="14" />
+        {{ currentTournament.date_start | date: 'd MMMM' }} —
+        {{ currentTournament.date_finish | date: 'd MMMM y' }}
+      </lib-badge>
+      <lib-badge tone="plum">
+        <lib-icon aria-hidden="true" [icon]="CLOCK_ICON" [size]="14" />
+        Регистрация до {{ currentTournament.date_finish_registration | date: 'd MMMM' }}
+      </lib-badge>
+    </div>
+
+    @if (nominations().length) {
+      <section aria-label="Номинации турнира" class="registration-apply__info-nominations">
+        <h2 class="registration-apply__info-title"><strong>Номинации</strong></h2>
+
+        @for (group of nominationGroups(); track group.title) {
+          <div class="registration-apply__info-group">
+            <h3 class="registration-apply__info-group-title">{{ group.title }}</h3>
+
+            @for (genderGroup of group.genders; track genderGroup.title) {
+              <div class="registration-apply__gender-group">
+                <h4 class="registration-apply__gender-title">{{ genderGroup.title }}</h4>
+
+                <div
+                  class="registration-apply__nominations registration-apply__nominations_preview"
+                >
+                  @for (nomination of genderGroup.nominations; track nomination.name) {
+                    <lib-badge tone="blue">{{ nomination.name }}</lib-badge>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
 
     @if (!isOpen()) {
       <p class="registration-apply__hint">Регистрация на этот турнир закрыта.</p>
@@ -50,93 +85,112 @@
         Войти заново
       </a>
     } @else {
-      <form class="registration-apply__form" (submit)="onSubmit($event)">
-        <div class="registration-apply__section">
-          <h2 class="registration-apply__section-title">Номинации</h2>
-          <p class="registration-apply__hint">
-            Вы вошли как {{ user()?.surname }} {{ user()?.name }}. Выберите номинации.
-          </p>
+      <lib-button
+        class="registration-apply__register"
+        type="button"
+        [disabled]="!nominations().length"
+        (click)="openRegistration()"
+      >
+        Зарегистрироваться
+      </lib-button>
 
-          @if (nominationGroups().length) {
-            @for (group of nominationGroups(); track group.title) {
-              <div class="registration-apply__section">
-                <h3 class="registration-apply__section-title">{{ group.title }}</h3>
+      @if (isRegistrationOpen()) {
+        <lib-modal size="lg" title="Регистрация на турнир" (closed)="closeRegistration()">
+          <form class="registration-apply__form" (submit)="onSubmit($event)">
+            <div class="registration-apply__section">
+              <h2 class="registration-apply__info-title"><strong>Номинации</strong></h2>
+              <p class="registration-apply__hint">
+                Вы вошли как {{ user()?.surname }} {{ user()?.name }}. Выберите номинации.
+              </p>
 
-                @if (group.mass) {
-                  <p class="registration-apply__hint">
-                    На массовые номинации можно записать только командой.
-                  </p>
-                }
+              @if (nominationGroups().length) {
+                @for (group of nominationGroups(); track group.title) {
+                  <div class="registration-apply__section">
+                    <h3 class="registration-apply__section-title">{{ group.title }}</h3>
 
-                @if (group.mass) {
-                  <div class="registration-apply__team-row">
-                    <lib-select
-                      class="registration-apply__team-field"
-                      label="Команда"
-                      placeholder="Выберите команду"
-                      [options]="teamOptions()"
-                      [value]="selectedTeamId()"
-                      (valueChange)="onTeamSelected($event)"
-                    />
+                    @if (group.mass) {
+                      <p class="registration-apply__hint">
+                        На массовые номинации можно записать только командой.
+                      </p>
+                    }
 
-                    <lib-button
-                      class="registration-apply__team-create"
-                      type="button"
-                      variant="secondary"
-                      (click)="openCreateTeam()"
-                    >
-                      Создать команду
-                    </lib-button>
+                    @if (group.mass) {
+                      <div class="registration-apply__team-row">
+                        <lib-select
+                          class="registration-apply__team-field"
+                          label="Команда"
+                          placeholder="Выберите команду"
+                          [options]="teamOptions()"
+                          [value]="selectedTeamId()"
+                          (valueChange)="onTeamSelected($event)"
+                        />
+
+                        <lib-button
+                          class="registration-apply__team-create"
+                          type="button"
+                          variant="secondary"
+                          (click)="openCreateTeam()"
+                        >
+                          Создать команду
+                        </lib-button>
+                      </div>
+                    }
+
+                    @for (genderGroup of group.genders; track genderGroup.title) {
+                      <div class="registration-apply__gender-group">
+                        <h4 class="registration-apply__gender-title">{{ genderGroup.title }}</h4>
+
+                        <div class="registration-apply__nominations">
+                          @for (nomination of genderGroup.nominations; track nomination.name) {
+                            <label
+                              class="registration-apply__nomination"
+                              [class.registration-apply__nomination_registered]="
+                                isNominationRegistered(nomination.id)
+                              "
+                            >
+                              <input
+                                type="checkbox"
+                                [checked]="
+                                  !isNominationRegistered(nomination.id) &&
+                                  isNominationSelected(nomination.name)
+                                "
+                                [disabled]="isNominationRegistered(nomination.id)"
+                                (change)="toggleNomination(nomination.name)"
+                              />
+                              <span class="registration-apply__nomination-name">
+                                {{ nomination.name }}
+                              </span>
+                              @if (isNominationRegistered(nomination.id)) {
+                                <span class="registration-apply__registered">
+                                  Вы сюда уже записаны
+                                </span>
+                              }
+                            </label>
+                          }
+                        </div>
+                      </div>
+                    }
                   </div>
                 }
+              } @else {
+                <p class="registration-apply__hint">Номинации пока не добавлены.</p>
+              }
+            </div>
 
-                <div class="registration-apply__nominations">
-                  @for (nomination of group.nominations; track nomination.name) {
-                    <label
-                      class="registration-apply__nomination"
-                      [class.registration-apply__nomination_registered]="
-                        isNominationRegistered(nomination.id)
-                      "
-                    >
-                      <input
-                        type="checkbox"
-                        [checked]="
-                          !isNominationRegistered(nomination.id) &&
-                          isNominationSelected(nomination.name)
-                        "
-                        [disabled]="isNominationRegistered(nomination.id)"
-                        (change)="toggleNomination(nomination.name)"
-                      />
-                      <span class="registration-apply__nomination-name">{{ nomination.name }}</span>
-                      @if (isNominationRegistered(nomination.id)) {
-                        <span class="registration-apply__registered">Вы сюда уже записаны</span>
-                      } @else {
-                        <span class="registration-apply__nomination-meta">
-                          {{ GENDER_LABELS[nomination.gender] }}
-                        </span>
-                      }
-                    </label>
-                  }
-                </div>
-              </div>
+            @if (errorMessage(); as message) {
+              <p class="registration-apply__error">{{ message }}</p>
             }
-          } @else {
-            <p class="registration-apply__hint">Номинации пока не добавлены.</p>
-          }
-        </div>
 
-        @if (errorMessage(); as message) {
-          <p class="registration-apply__error">{{ message }}</p>
-        }
-
-        <lib-button
-          type="submit"
-          [disabled]="isSubmitting() || !nominations().length"
-          [fullWidth]="true"
-        >
-          {{ isSubmitting() ? 'Отправляем…' : 'Зарегистрироваться' }}
-        </lib-button>
-      </form>
+            <lib-button
+              type="submit"
+              [disabled]="isSubmitting() || !nominations().length"
+              [fullWidth]="true"
+            >
+              {{ isSubmitting() ? 'Отправляем…' : 'Зарегистрироваться' }}
+            </lib-button>
+          </form>
+        </lib-modal>
+      }
     }
   } @else {
     <h1 class="registration-apply__title">Турнир не найден</h1>

@@ -1,0 +1,40 @@
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  &[data-tone='coral'] {
+    background-color: var(--tint-coral-bg);
+    color: var(--tint-coral-fg);
+  }
+
+  &[data-tone='sage'] {
+    background-color: var(--tint-sage-bg);
+    color: var(--tint-sage-fg);
+  }
+
+  &[data-tone='amber'] {
+    background-color: var(--tint-amber-bg);
+    color: var(--tint-amber-fg);
+  }
+
+  &[data-tone='plum'] {
+    background-color: var(--tint-plum-bg);
+    color: var(--tint-plum-fg);
+  }
+
+  &[data-tone='blue'] {
+    background-color: var(--tint-blue-bg);
+    color: var(--tint-blue-fg);
+  }
+}

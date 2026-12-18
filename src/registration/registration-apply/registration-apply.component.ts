@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { CalendarDays, Clock, MapPin } from 'lucide-angular';
 import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
@@ -20,12 +21,19 @@ import {
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiButtonComponent, UiLoaderComponent, UiSelectComponent } from '@ural-sword/shared-ui';
+import {
+  UiBadgeComponent,
+  UiButtonComponent,
+  UiIconComponent,
+  UiLoaderComponent,
+  UiModalComponent,
+  UiSelectComponent,
+} from '@ural-sword/shared-ui';
 
 import { AUTH_ROUTING_BASE, AUTH_ROUTING_LINKS } from '../../auth/consts';
 import { TeamFormModalComponent } from '../../my-teams/team-form-modal';
 import {
-  GENDER_LABELS,
+  GENDER_OPTIONS,
   REGISTRATION_ERROR_FALLBACK,
   REGISTRATION_ROUTING_BASE,
   REGISTRATION_ROUTING_LINKS,
@@ -38,8 +46,11 @@ import { isRegistrationOpen } from '../utils';
     DatePipe,
     RouterLink,
     TeamFormModalComponent,
+    UiBadgeComponent,
     UiButtonComponent,
+    UiIconComponent,
     UiLoaderComponent,
+    UiModalComponent,
     UiSelectComponent,
   ],
   templateUrl: './registration-apply.component.html',
@@ -84,12 +95,14 @@ export class RegistrationApplyComponent {
 
   readonly #selectedNominationNames = signal<string[]>([]);
 
-  protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly isAuth = this.#authService.isAuth;
   protected readonly TOURNAMENTS_URL = `/${REGISTRATION_ROUTING_BASE}`;
   protected readonly AUTH_URL = `/${AUTH_ROUTING_BASE}`;
   protected readonly AUTH_REGISTRATION_URL = `/${AUTH_ROUTING_BASE}/${AUTH_ROUTING_LINKS.REGISTRATION}`;
   protected readonly RETURN_URL = this.#router.url;
+  protected readonly MAP_PIN_ICON = MapPin;
+  protected readonly CALENDAR_ICON = CalendarDays;
+  protected readonly CLOCK_ICON = Clock;
 
   protected readonly tournament = computed(() => this.#tournamentData() ?? null);
   protected readonly nominations = computed(() => {
@@ -134,17 +147,20 @@ export class RegistrationApplyComponent {
     const nominations = this.nominations();
 
     return [
-      {
-        title: 'Одиночные',
-        mass: false,
-        nominations: nominations.filter((nomination) => !nomination.mass),
-      },
-      {
-        title: 'Массовые',
-        mass: true,
-        nominations: nominations.filter((nomination) => nomination.mass === true),
-      },
-    ].filter((group) => group.nominations.length);
+      { title: 'Одиночные', mass: false },
+      { title: 'Массовые', mass: true },
+    ]
+      .map(({ title, mass }) => ({
+        title,
+        mass,
+        genders: GENDER_OPTIONS.map(({ value }) => ({
+          title: value === 'male' ? 'Мужские' : 'Женские',
+          nominations: nominations.filter(
+            (nomination) => (nomination.mass === true) === mass && nomination.gender === value,
+          ),
+        })).filter((group) => group.nominations.length),
+      }))
+      .filter((group) => group.genders.length);
   });
   protected readonly user = computed(() => this.#user() ?? null);
   protected readonly isLoading = computed(
@@ -156,6 +172,7 @@ export class RegistrationApplyComponent {
     return !!tournament && isRegistrationOpen(tournament);
   });
   protected readonly isCreateTeamOpen = signal(false);
+  protected readonly isRegistrationOpen = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
@@ -188,6 +205,18 @@ export class RegistrationApplyComponent {
   protected onTeamSelected(teamId: string): void {
     this.selectedTeamId.set(teamId);
     this.errorMessage.set(null);
+  }
+
+  protected openRegistration(): void {
+    this.isRegistrationOpen.set(true);
+  }
+
+  protected closeRegistration(): void {
+    if (this.isSubmitting() || this.isCreateTeamOpen()) {
+      return;
+    }
+
+    this.isRegistrationOpen.set(false);
   }
 
   protected openCreateTeam(): void {

@@ -2,29 +2,43 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { ArrowRight, ClipboardCheck, Search, UserPlus, UsersRound } from 'lucide-angular';
+import type { LucideIconData } from 'lucide-angular';
 import { catchError, map, of } from 'rxjs';
 
 import { AuthService, TournamentApiService } from '@ural-sword/modules';
-import { UiButtonComponent } from '@ural-sword/shared-ui';
+import { UiButtonComponent, UiIconComponent } from '@ural-sword/shared-ui';
 
 import { AUTH_ROUTING_BASE } from '../auth/consts';
 import { TOURNAMENTS_ROUTE } from '../layout/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ROUTING_LINKS } from '../my-teams/consts';
 import { REGISTRATION_ROUTING_BASE, REGISTRATION_ROUTING_LINKS } from '../registration/consts';
 
-type HomeFeature = { title: string; text: string };
+type HomeFeature = { title: string; text: string; icon: LucideIconData };
 
 const HOME_FEATURES: readonly HomeFeature[] = [
-  { title: 'Найдите турнир', text: 'Смотрите актуальные турниры и выбирайте подходящий.' },
-  { title: 'Зарегистрируйтесь', text: 'Отправьте заявку и следите за своими регистрациями.' },
-  { title: 'Соберите команду', text: 'Создайте команду, добавьте бойцов и саппортов.' },
+  {
+    title: 'Найдите турнир',
+    text: 'Смотрите актуальные турниры и выбирайте подходящий.',
+    icon: Search,
+  },
+  {
+    title: 'Зарегистрируйтесь',
+    text: 'Отправьте заявку и следите за своими регистрациями.',
+    icon: ClipboardCheck,
+  },
+  {
+    title: 'Соберите команду',
+    text: 'Создайте команду, добавьте бойцов и саппортов.',
+    icon: UsersRound,
+  },
 ];
 
 const UPCOMING_TOURNAMENTS_LIMIT = 3;
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, RouterLink, UiButtonComponent],
+  imports: [DatePipe, RouterLink, UiButtonComponent, UiIconComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +65,8 @@ export class HomeComponent {
   protected readonly AUTH_ROUTE = `/${AUTH_ROUTING_BASE}`;
   protected readonly isAuth = this.#authService.isAuth;
   protected readonly features = HOME_FEATURES;
+  protected readonly ARROW_RIGHT_ICON = ArrowRight;
+  protected readonly USER_PLUS_ICON = UserPlus;
   protected readonly upcomingTournaments = computed(() => this.#tournaments() ?? []);
   protected readonly isLoading = computed(() => this.#tournaments() === undefined);
   protected readonly createTeamLink = computed(() =>

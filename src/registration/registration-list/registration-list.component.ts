@@ -2,10 +2,16 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { Pencil } from 'lucide-angular';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService, Tournament, TournamentApiService } from '@ural-sword/modules';
-import { UiButtonComponent, UiIconButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiIconButtonComponent,
+  UiIconComponent,
+  UiLoaderComponent,
+} from '@ural-sword/shared-ui';
 
 import { TOURNAMENT_BASE, TOURNAMENT_ROUTING_LINKS } from '../../tournament/consts';
 import { TournamentEditModalComponent } from '../../tournament/tournament-edit-modal';
@@ -24,6 +30,7 @@ import { RegistrationStatus, getRegistrationStatus } from '../utils';
     TournamentEditModalComponent,
     UiButtonComponent,
     UiIconButtonComponent,
+    UiIconComponent,
     UiLoaderComponent,
   ],
   templateUrl: './registration-list.component.html',
@@ -47,6 +54,7 @@ export class RegistrationListComponent {
   );
 
   protected readonly REGISTRATION_STATUS_LABELS = REGISTRATION_STATUS_LABELS;
+  protected readonly PENCIL_ICON = Pencil;
   protected readonly APPLY_URL = `/${REGISTRATION_ROUTING_BASE}/${REGISTRATION_ROUTING_LINKS.APPLY}`;
   protected readonly REGISTRATIONS_URL = `/${TOURNAMENT_BASE}/${TOURNAMENT_ROUTING_LINKS.REGISTRATIONS}`;
   protected readonly isAdmin = this.#authService.isAdmin;

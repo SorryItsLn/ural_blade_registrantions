@@ -8,12 +8,16 @@
     </p>
 
     <div class="home__actions">
-      <lib-button [link]="TOURNAMENTS_ROUTE">Посмотреть турниры</lib-button>
+      <lib-button [link]="TOURNAMENTS_ROUTE">
+        Посмотреть турниры
+        <lib-icon aria-hidden="true" [icon]="ARROW_RIGHT_ICON" [size]="16" />
+      </lib-button>
       <lib-button
         variant="secondary"
         [link]="createTeamLink()"
         [queryParams]="createTeamQueryParams()"
       >
+        <lib-icon aria-hidden="true" [icon]="USER_PLUS_ICON" [size]="16" />
         Создать команду
       </lib-button>
     </div>
@@ -22,6 +26,9 @@
   <section aria-label="Возможности сервиса" class="home__features">
     @for (feature of features; track feature.title) {
       <article class="home__feature">
+        <span class="home__feature-icon">
+          <lib-icon aria-hidden="true" [icon]="feature.icon" [size]="20" />
+        </span>
         <h2 class="home__feature-title">{{ feature.title }}</h2>
         <p class="home__feature-text">{{ feature.text }}</p>
       </article>

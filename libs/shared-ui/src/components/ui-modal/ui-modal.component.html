@@ -9,7 +9,9 @@
   >
     <div class="ui-modal__header">
       <h2 class="ui-modal__title" [id]="titleId">{{ title() }}</h2>
-      <lib-icon-button ariaLabel="Закрыть" (click)="close()">×</lib-icon-button>
+      <lib-icon-button ariaLabel="Закрыть" (click)="close()">
+        <lib-icon aria-hidden="true" [icon]="X_ICON" [size]="20" />
+      </lib-icon-button>
     </div>
 
     <ng-content />

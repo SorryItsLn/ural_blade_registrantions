@@ -16,6 +16,7 @@
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="close()"
     >
+      <lib-icon aria-hidden="true" [icon]="HOME_ICON" [size]="18" />
       Домой
     </a>
     <a
@@ -26,6 +27,7 @@
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="close()"
     >
+      <lib-icon aria-hidden="true" [icon]="TOURNAMENTS_ICON" [size]="18" />
       Турниры
     </a>
 
@@ -38,6 +40,7 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="close()"
       >
+        <lib-icon aria-hidden="true" [icon]="MY_TOURNAMENTS_ICON" [size]="18" />
         Мои турниры
       </a>
       <a
@@ -48,6 +51,7 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="close()"
       >
+        <lib-icon aria-hidden="true" [icon]="MY_TEAMS_ICON" [size]="18" />
         Мои команды
       </a>
     }
@@ -61,6 +65,7 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="close()"
       >
+        <lib-icon aria-hidden="true" [icon]="NOMINATIONS_ICON" [size]="18" />
         Номинации
       </a>
       <a
@@ -71,13 +76,17 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="close()"
       >
+        <lib-icon aria-hidden="true" [icon]="CREATE_TOURNAMENT_ICON" [size]="18" />
         Создать турнир
       </a>
     }
   </nav>
 
   <div class="sidebar__footer">
-    <span class="sidebar__theme-label">{{ isDarkTheme() ? 'Тёмная тема' : 'Светлая тема' }}</span>
+    <span class="sidebar__theme-label">
+      <lib-icon aria-hidden="true" [icon]="themeIcon()" [size]="16" />
+      {{ isDarkTheme() ? 'Тёмная тема' : 'Светлая тема' }}
+    </span>
     <button
       aria-label="Переключить тему"
       class="sidebar__theme-toggle"

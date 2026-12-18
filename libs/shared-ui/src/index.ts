@@ -4,6 +4,7 @@ export * from './components/ui-radio-group';
 export * from './components/ui-checkbox';
 export * from './components/ui-avatar';
 export * from './components/ui-button';
+export * from './components/ui-icon';
 export * from './components/ui-icon-button';
 export * from './components/ui-loader';
 export * from './components/ui-modal';

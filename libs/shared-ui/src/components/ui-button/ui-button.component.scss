@@ -13,6 +13,7 @@
 .ui-button {
   @include mixins.button_base;
 
+  gap: 8px;
   text-decoration: none;
 
   &_primary {

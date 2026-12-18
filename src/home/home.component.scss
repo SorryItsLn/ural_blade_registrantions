@@ -62,6 +62,17 @@
     background-color: var(--surface);
   }
 
+  &__feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-light);
+    color: var(--primary);
+  }
+
   &__feature-title {
     margin: 0;
     color: var(--text);

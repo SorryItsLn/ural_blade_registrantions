@@ -67,9 +67,29 @@
   }
 
   &__roster {
-    @include typography.text_muted;
+    display: flex;
+    flex-direction: column;
     margin: 0;
+    gap: 6px;
     font-size: 14px;
+  }
+
+  &__roster-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  &__roster-label {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  &__roster-value {
+    min-width: 0;
+    color: var(--text);
   }
 
   &__error {

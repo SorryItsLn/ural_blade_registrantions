@@ -23,9 +23,16 @@
             <span class="my-teams__meta-item">{{ team.nomination_type }}</span>
           </div>
 
-          <p class="my-teams__roster">
-            Бойцов: {{ team.fighters.length }} · Саппортов: {{ team.supports.length }}
-          </p>
+          <div class="my-teams__roster">
+            <div class="my-teams__roster-row">
+              <span class="my-teams__roster-label">Бойцы ({{ team.fighters.length }})</span>
+              <span class="my-teams__roster-value">{{ getFighterSummary(team) }}</span>
+            </div>
+            <div class="my-teams__roster-row">
+              <span class="my-teams__roster-label"> Саппорты ({{ team.supports.length }}) </span>
+              <span class="my-teams__roster-value">{{ getSupportSummary(team) }}</span>
+            </div>
+          </div>
 
           <lib-button size="sm" type="button" variant="secondary" (click)="openEdit(team)">
             Редактировать

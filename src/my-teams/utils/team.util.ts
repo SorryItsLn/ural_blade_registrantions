@@ -1,14 +1,18 @@
-import { TEAM_FIGHTERS_COUNTS } from '../consts';
+import { TEAM_FIGHTERS_LIMITS } from '../consts';
 
 export function getFightersCountError(
   nominationType: string,
   fightersCount: number,
 ): string | null {
-  const required = TEAM_FIGHTERS_COUNTS[nominationType];
+  const limits = TEAM_FIGHTERS_LIMITS[nominationType];
 
-  if (!required || fightersCount === required) {
+  if (!limits || (fightersCount >= limits.min && fightersCount <= limits.max)) {
     return null;
   }
 
-  return `Для формата «${nominationType}» нужно ровно ${required} бойцов.`;
+  if (limits.min === limits.max) {
+    return `Для формата «${nominationType}» нужно ровно ${limits.min} бойцов.`;
+  }
+
+  return `Для формата «${nominationType}» нужно от ${limits.min} до ${limits.max} бойцов.`;
 }

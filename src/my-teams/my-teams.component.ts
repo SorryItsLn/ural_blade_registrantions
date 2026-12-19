@@ -52,6 +52,18 @@ export class MyTeamsComponent {
     this.#load();
   }
 
+  protected getFighterSummary(team: Team): string {
+    return this.#getRosterSummary(
+      team.fighters.map((fighter) =>
+        fighter.is_captain ? `${fighter.full_name} (капитан)` : fighter.full_name,
+      ),
+    );
+  }
+
+  protected getSupportSummary(team: Team): string {
+    return this.#getRosterSummary(team.supports.map((support) => support.full_name));
+  }
+
   protected openEdit(team: Team): void {
     this.editingTeam.set(team);
   }
@@ -63,6 +75,19 @@ export class MyTeamsComponent {
   protected onUpdated(): void {
     this.editingTeam.set(null);
     this.#load();
+  }
+
+  #getRosterSummary(names: string[]): string {
+    if (!names.length) {
+      return '—';
+    }
+
+    const visibleNames = names.slice(0, 4);
+    const hiddenCount = names.length - visibleNames.length;
+
+    return hiddenCount > 0 ?
+        `${visibleNames.join(', ')} + ещё ${hiddenCount}`
+      : visibleNames.join(', ');
   }
 
   #load(): void {

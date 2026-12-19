@@ -37,6 +37,7 @@ export const appRoutes: Routes = [
   },
   {
     path: MY_TEAMS_BASE,
+    data: { fullWidth: true },
     canActivate: [authRedirectGuard],
     loadComponent: async () => (await import('../my-teams')).MyTeamsComponent,
   },

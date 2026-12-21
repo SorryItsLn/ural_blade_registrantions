@@ -45,10 +45,16 @@
       <div class="home__tournaments">
         @for (tournament of upcomingTournaments(); track tournament.id) {
           <a class="home__tournament" [routerLink]="[APPLY_URL, tournament.id]">
-            <h3 class="home__tournament-name">{{ tournament.name }}</h3>
-            <p class="home__tournament-meta">
-              {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM y' }}
-            </p>
+            @if (getTournamentAvatar(tournament.avatar_photo); as photo) {
+              <img class="home__tournament-photo" [alt]="tournament.name" [src]="photo" />
+            }
+
+            <div class="home__tournament-content">
+              <h3 class="home__tournament-name">{{ tournament.name }}</h3>
+              <p class="home__tournament-meta">
+                {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM y' }}
+              </p>
+            </div>
           </a>
         }
       </div>

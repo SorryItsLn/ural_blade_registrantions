@@ -9,6 +9,7 @@ import { catchError, map, of } from 'rxjs';
 import { AuthService, TournamentApiService, UserApiService } from '@ural-sword/modules';
 import { UiButtonComponent, UiIconComponent } from '@ural-sword/shared-ui';
 
+import { buildAvatarUrl } from '../app/media-url';
 import { AUTH_ROUTING_BASE } from '../auth/consts';
 import { TOURNAMENTS_ROUTE } from '../layout/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ROUTING_LINKS } from '../my-teams/consts';
@@ -80,4 +81,8 @@ export class HomeComponent {
   protected readonly createTeamQueryParams = computed(() =>
     this.isAuth() ? null : { returnUrl: this.CREATE_TEAM_ROUTE },
   );
+
+  protected getTournamentAvatar(photo: string | null): string | null {
+    return buildAvatarUrl(photo);
+  }
 }

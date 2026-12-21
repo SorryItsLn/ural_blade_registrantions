@@ -12,6 +12,7 @@
     <div class="registration-list__grid">
       @for (tournament of tournaments(); track tournament.id) {
         @let status = getStatus(tournament);
+        @let tournamentPhoto = getTournamentAvatar(tournament);
 
         <article class="registration-list__card">
           <a
@@ -33,6 +34,16 @@
                 {{ REGISTRATION_STATUS_LABELS[status] }}
               </span>
 
+              @if (tournamentPhoto; as photo) {
+                <lib-icon-button
+                  ariaLabel="Открыть фото турнира"
+                  variant="outlined"
+                  (click)="openPhoto(photo, tournament.name)"
+                >
+                  <lib-icon aria-hidden="true" [icon]="EXPAND_ICON" [size]="16" />
+                </lib-icon-button>
+              }
+
               @if (isAdmin()) {
                 <lib-icon-button
                   ariaLabel="Редактировать турнир"
@@ -45,16 +56,36 @@
             </div>
           </div>
 
-          <h2 class="registration-list__name">{{ tournament.name }}</h2>
-
-          @if (tournament.description) {
-            <p class="registration-list__description">{{ tournament.description }}</p>
+          @if (tournamentPhoto; as photo) {
+            <div class="registration-list__cover">
+              <img class="registration-list__cover-image" [alt]="tournament.name" [src]="photo" />
+              <h2 class="registration-list__cover-title">{{ tournament.name }}</h2>
+            </div>
+          } @else {
+            <div class="registration-list__title-row">
+              <lib-avatar size="md" [name]="tournament.name" />
+              <h2 class="registration-list__name">{{ tournament.name }}</h2>
+            </div>
           }
 
-          <p class="registration-list__meta">
-            {{ tournament.city }} · {{ tournament.date_start | date: 'd MMMM' }} —
-            {{ tournament.date_finish | date: 'd MMMM y' }}
-          </p>
+          @if (tournament.description) {
+            <lib-linkified-text
+              class="registration-list__description"
+              [text]="tournament.description"
+            />
+          }
+
+          <div class="registration-list__badges">
+            <lib-badge tone="sage">
+              <lib-icon aria-hidden="true" [icon]="MAP_PIN_ICON" [size]="14" />
+              {{ tournament.city }}
+            </lib-badge>
+            <lib-badge tone="amber">
+              <lib-icon aria-hidden="true" [icon]="CALENDAR_ICON" [size]="14" />
+              {{ tournament.date_start | date: 'd MMMM' }} —
+              {{ tournament.date_finish | date: 'd MMMM y' }}
+            </lib-badge>
+          </div>
 
           <p class="registration-list__meta">
             Регистрация: {{ tournament.date_start_registration | date: 'd MMMM' }} —
@@ -91,5 +122,9 @@
       (closed)="closeEdit()"
       (updated)="onUpdated()"
     />
+  }
+
+  @if (viewerPhoto(); as photo) {
+    <lib-photo-viewer [alt]="viewerAlt()" [src]="photo" (closed)="closePhoto()" />
   }
 </section>

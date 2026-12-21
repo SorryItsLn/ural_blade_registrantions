@@ -5,6 +5,7 @@ import { REGISTRATION_ROUTING_LINKS, REGISTRATION_TOURNAMENT_PARAM } from './con
 export const registrationRoutes: Routes = [
   {
     path: REGISTRATION_ROUTING_LINKS.MAIN_PAGE,
+    data: { fullWidth: true },
     loadComponent: async () => (await import('./registration-list')).RegistrationListComponent,
   },
   {

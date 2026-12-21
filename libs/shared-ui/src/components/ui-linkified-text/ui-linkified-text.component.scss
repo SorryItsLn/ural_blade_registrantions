@@ -1,0 +1,20 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+  white-space: pre-line;
+}
+
+.linkified-text {
+  &__link {
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    @include bp.hover {
+      &:hover {
+        color: var(--primary);
+      }
+    }
+  }
+}

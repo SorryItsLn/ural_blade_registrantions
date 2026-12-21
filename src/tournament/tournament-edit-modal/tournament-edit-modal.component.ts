@@ -24,11 +24,13 @@ import {
   UiButtonComponent,
   UiInputComponent,
   UiModalComponent,
+  UiPhotoUploadComponent,
   UiTextareaComponent,
 } from '@ural-sword/shared-ui';
 
+import { buildAvatarUrl } from '../../app/media-url';
 import { GENDER_LABELS } from '../../registration/consts';
-import { TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
+import { TOURNAMENT_PHOTO_ERROR_FALLBACK, TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
 
 type TournamentEditModel = {
   name: string;
@@ -68,7 +70,13 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
 
 @Component({
   selector: 'app-tournament-edit-modal',
-  imports: [UiButtonComponent, UiInputComponent, UiModalComponent, UiTextareaComponent],
+  imports: [
+    UiButtonComponent,
+    UiInputComponent,
+    UiModalComponent,
+    UiPhotoUploadComponent,
+    UiTextareaComponent,
+  ],
   templateUrl: './tournament-edit-modal.component.html',
   styleUrl: './tournament-edit-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,6 +91,7 @@ export class TournamentEditModalComponent {
   readonly closed = output<void>();
 
   readonly #model = linkedSignal<TournamentEditModel>(() => toEditModel(this.tournament()));
+  readonly #selectedPhotoPreview = signal<string | null>(null);
   readonly #selectedNominationIds = linkedSignal<string[]>(() =>
     this.tournament().nominations.map((nomination) => nomination.id),
   );
@@ -93,6 +102,10 @@ export class TournamentEditModalComponent {
     () => new Set(this.tournament().nominations.map((nomination) => nomination.id)),
   );
   protected readonly isSubmitting = signal(false);
+  protected readonly isUploadingPhoto = signal(false);
+  protected readonly photoPreview = computed(
+    () => this.#selectedPhotoPreview() ?? buildAvatarUrl(this.tournament().avatar_photo),
+  );
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly tournamentForm = form(this.#model, (path) => {
     required(path.name, { message: 'Укажите название' });
@@ -162,11 +175,36 @@ export class TournamentEditModalComponent {
   }
 
   protected close(): void {
-    if (this.isSubmitting()) {
+    if (this.isSubmitting() || this.isUploadingPhoto()) {
       return;
     }
 
     this.closed.emit();
+  }
+
+  protected onPhotoSelected(file: File): void {
+    const preview = this.#selectedPhotoPreview();
+
+    if (preview?.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+
+    this.#selectedPhotoPreview.set(URL.createObjectURL(file));
+    this.errorMessage.set(null);
+
+    this.isUploadingPhoto.set(true);
+
+    this.#tournamentService
+      .uploadPhoto(this.tournament().id, file)
+      .pipe(
+        take(1),
+        finalize(() => this.isUploadingPhoto.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe({
+        error: (error: unknown) =>
+          this.errorMessage.set(getApiErrorMessage(error, TOURNAMENT_PHOTO_ERROR_FALLBACK)),
+      });
   }
 
   protected isInTournament(id: string): boolean {

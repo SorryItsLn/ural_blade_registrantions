@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { patchState, signalStore, type } from '@ngrx/signals';
 import { entityConfig, setEntities, setEntity, withEntities } from '@ngrx/signals/entities';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, of, switchMap, tap } from 'rxjs';
 
 import { ApiGateway } from '@ural-sword/core';
 
@@ -48,6 +48,25 @@ export class TeamApiService extends signalStore(
 
   create(request: CreateTeamRequest): Observable<CreateTeamResponse> {
     return this.#apiGateway.post<CreateTeamResponse>(`${this.#baseUrl}/create`, { ...request });
+  }
+
+  createWithPhoto(
+    request: CreateTeamRequest,
+    photo: File,
+  ): Observable<UploadTeamPhotoResponse | null> {
+    return this.getAll().pipe(
+      map(({ teams }) => new Set(teams.map((team) => team.id))),
+      switchMap((existingIds) =>
+        this.create(request).pipe(
+          switchMap(() =>
+            this.getAll().pipe(
+              map(({ teams }) => teams.find((team) => !existingIds.has(team.id))),
+              switchMap((team) => (team ? this.uploadPhoto(team.id, photo) : of(null))),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   update(key: Team['id'], request: UpdateTeamRequest): Observable<UpdateTeamResponse> {

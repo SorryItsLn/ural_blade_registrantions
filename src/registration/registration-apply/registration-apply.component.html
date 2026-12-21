@@ -2,9 +2,33 @@
   @if (isLoading()) {
     <lib-loader />
   } @else if (tournament(); as currentTournament) {
-    <h1 class="registration-apply__title">{{ currentTournament.name }}</h1>
+    @let tournamentPhoto = getTournamentAvatar(currentTournament.avatar_photo);
+
+    @if (tournamentPhoto; as photo) {
+      <div class="registration-apply__hero">
+        <img class="registration-apply__hero-image" [alt]="currentTournament.name" [src]="photo" />
+        <h1 class="registration-apply__hero-title">{{ currentTournament.name }}</h1>
+        <lib-icon-button
+          ariaLabel="Открыть фото турнира"
+          class="registration-apply__hero-expand"
+          variant="outlined"
+          (click)="openPhoto(photo, currentTournament.name)"
+        >
+          <lib-icon aria-hidden="true" [icon]="EXPAND_ICON" [size]="18" />
+        </lib-icon-button>
+      </div>
+    } @else {
+      <div class="registration-apply__title-row">
+        <h1 class="registration-apply__title">{{ currentTournament.name }}</h1>
+        <lib-avatar size="lg" [alt]="currentTournament.name" [name]="currentTournament.name" />
+      </div>
+    }
+
     @if (currentTournament.description) {
-      <p class="registration-apply__description">{{ currentTournament.description }}</p>
+      <lib-linkified-text
+        class="registration-apply__description"
+        [text]="currentTournament.description"
+      />
     }
     <div class="registration-apply__badges">
       <lib-badge tone="sage">
@@ -200,5 +224,8 @@
 
   @if (isCreateTeamOpen()) {
     <app-team-form-modal (closed)="closeCreateTeam()" (created)="onTeamCreated()" />
+  }
+  @if (viewerPhoto(); as photo) {
+    <lib-photo-viewer [alt]="viewerAlt()" [src]="photo" (closed)="closePhoto()" />
   }
 </section>

@@ -1,0 +1,25 @@
+<div
+  aria-modal="true"
+  class="photo-viewer"
+  role="dialog"
+  [attr.aria-label]="alt() || 'Просмотр фото'"
+>
+  <button
+    aria-label="Закрыть просмотр фото"
+    class="photo-viewer__backdrop"
+    type="button"
+    (click)="close()"
+  ></button>
+
+  <figure class="photo-viewer__figure">
+    <img class="photo-viewer__image" [alt]="alt()" [src]="src()" />
+    <button
+      aria-label="Закрыть просмотр фото"
+      class="photo-viewer__close"
+      type="button"
+      (click)="close()"
+    >
+      <lib-icon aria-hidden="true" [icon]="X_ICON" [size]="20" />
+    </button>
+  </figure>
+</div>

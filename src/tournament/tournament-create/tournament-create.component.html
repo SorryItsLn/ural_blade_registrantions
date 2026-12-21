@@ -14,6 +14,14 @@
     <p class="tournament-create__hint">Заполните данные — турнир появится в списке.</p>
 
     <form class="tournament-create__form" novalidate (submit)="onSubmit($event)">
+      <lib-photo-upload
+        name="Турнир"
+        [disabled]="isSubmitting() || isUploadingPhoto()"
+        [src]="photoPreview()"
+        [uploading]="isUploadingPhoto()"
+        (fileSelected)="onPhotoSelected($event)"
+      />
+
       <div class="tournament-create__section">
         <h2 class="tournament-create__section-title">Турнир</h2>
 

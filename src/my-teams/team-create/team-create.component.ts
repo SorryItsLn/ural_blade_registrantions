@@ -23,6 +23,7 @@ import {
   UiButtonComponent,
   UiCheckboxComponent,
   UiInputComponent,
+  UiPhotoUploadComponent,
   UiRadioGroupComponent,
   UiSelectComponent,
 } from '@ural-sword/shared-ui';
@@ -75,6 +76,7 @@ const createEmptyTeam = (): TeamFormModel => ({
     UiButtonComponent,
     UiCheckboxComponent,
     UiInputComponent,
+    UiPhotoUploadComponent,
     UiRadioGroupComponent,
     UiSelectComponent,
   ],
@@ -88,6 +90,7 @@ export class TeamCreateComponent {
   readonly #destroyRef = inject(DestroyRef);
 
   readonly #model = signal<TeamFormModel>(createEmptyTeam());
+  readonly #photoFile = signal<File | null>(null);
 
   protected readonly MY_TEAMS_URL = `/${MY_TEAMS_BASE}`;
   protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
@@ -101,6 +104,7 @@ export class TeamCreateComponent {
     getFightersCountError(this.#model().nomination_type, this.#model().fighters.length),
   );
   protected readonly isSubmitting = signal(false);
+  protected readonly photoPreview = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly teamForm = form(this.#model, (path) => {
     required(path.name, { message: 'Укажите название команды' });
@@ -123,6 +127,28 @@ export class TeamCreateComponent {
       required(support.job_title, { message: 'Укажите должность' });
     });
   });
+
+  constructor() {
+    this.#destroyRef.onDestroy(() => {
+      const preview = this.photoPreview();
+
+      if (preview?.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    });
+  }
+
+  protected onPhotoSelected(file: File): void {
+    const preview = this.photoPreview();
+
+    if (preview?.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+
+    this.photoPreview.set(URL.createObjectURL(file));
+    this.#photoFile.set(file);
+    this.errorMessage.set(null);
+  }
 
   protected onTeamChange(): void {
     this.errorMessage.set(null);
@@ -213,8 +239,11 @@ export class TeamCreateComponent {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.#teamService
-      .create(request)
+    const photo = this.#photoFile();
+    const request$ =
+      photo ? this.#teamService.createWithPhoto(request, photo) : this.#teamService.create(request);
+
+    request$
       .pipe(
         take(1),
         finalize(() => this.isSubmitting.set(false)),

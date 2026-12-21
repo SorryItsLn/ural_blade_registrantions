@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { applyEach, form, minLength, required } from '@angular/forms/signals';
-import { finalize, take } from 'rxjs';
+import { finalize, switchMap, take } from 'rxjs';
 
 import {
   CreateTeamRequest,
@@ -27,16 +27,19 @@ import {
   UiCheckboxComponent,
   UiInputComponent,
   UiModalComponent,
+  UiPhotoUploadComponent,
   UiRadioGroupComponent,
   UiSelectComponent,
 } from '@ural-sword/shared-ui';
 
+import { buildAvatarUrl } from '../../app/media-url';
 import { GENDER_OPTIONS } from '../../registration/consts';
 import {
   MY_TEAMS_CREATE_ERROR_FALLBACK,
   TEAM_CAPTAIN_ERROR,
   TEAM_NOMINATION_OPTIONS,
   TEAM_NOMINATION_TYPES,
+  TEAM_PHOTO_ERROR_FALLBACK,
   TEAM_UPDATE_ERROR_FALLBACK,
 } from '../consts';
 import { getFightersCountError } from '../utils';
@@ -91,6 +94,7 @@ const toFormModel = (team?: Team): TeamFormModel =>
     UiCheckboxComponent,
     UiInputComponent,
     UiModalComponent,
+    UiPhotoUploadComponent,
     UiRadioGroupComponent,
     UiSelectComponent,
   ],
@@ -108,6 +112,8 @@ export class TeamFormModalComponent {
   readonly closed = output<void>();
 
   readonly #model = linkedSignal<TeamFormModel>(() => toFormModel(this.team()));
+  readonly #photoFile = signal<File | null>(null);
+  readonly #selectedPhotoPreview = signal<string | null>(null);
 
   protected readonly GENDER_OPTIONS = GENDER_OPTIONS;
   protected readonly NOMINATION_OPTIONS = TEAM_NOMINATION_OPTIONS;
@@ -123,6 +129,10 @@ export class TeamFormModalComponent {
     getFightersCountError(this.#model().nomination_type, this.#model().fighters.length),
   );
   protected readonly isSubmitting = signal(false);
+  protected readonly isUploadingPhoto = signal(false);
+  protected readonly photoPreview = computed(
+    () => this.#selectedPhotoPreview() ?? buildAvatarUrl(this.team()?.avatar_photo),
+  );
   protected readonly submitLabel = computed(() => {
     if (this.isSubmitting()) {
       return this.isEdit() ? 'Сохраняем…' : 'Создаём…';
@@ -154,11 +164,29 @@ export class TeamFormModalComponent {
   });
 
   protected close(): void {
-    if (this.isSubmitting()) {
+    if (this.isSubmitting() || this.isUploadingPhoto()) {
       return;
     }
 
     this.closed.emit();
+  }
+
+  protected onPhotoSelected(file: File): void {
+    const preview = this.#selectedPhotoPreview();
+
+    if (preview?.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+
+    this.#selectedPhotoPreview.set(URL.createObjectURL(file));
+    this.#photoFile.set(file);
+    this.errorMessage.set(null);
+
+    const team = this.team();
+
+    if (team) {
+      this.#uploadPhoto(team.id, file);
+    }
   }
 
   protected onTeamChange(): void {
@@ -195,6 +223,23 @@ export class TeamFormModalComponent {
       ...model,
       supports: model.supports.filter((_, supportIndex) => supportIndex !== index),
     }));
+  }
+
+  #uploadPhoto(teamId: string, file: File): void {
+    this.isUploadingPhoto.set(true);
+
+    this.#teamService
+      .uploadPhoto(teamId, file)
+      .pipe(
+        switchMap(() => this.#teamService.getByKey(teamId)),
+        take(1),
+        finalize(() => this.isUploadingPhoto.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe({
+        error: (error: unknown) =>
+          this.errorMessage.set(getApiErrorMessage(error, TEAM_PHOTO_ERROR_FALLBACK)),
+      });
   }
 
   protected onSubmit(event: Event): void {
@@ -248,8 +293,11 @@ export class TeamFormModalComponent {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
+    const photo = this.#photoFile();
     const request$ =
-      team ? this.#teamService.update(team.id, request) : this.#teamService.create(request);
+      team ? this.#teamService.update(team.id, request)
+      : photo ? this.#teamService.createWithPhoto(request, photo)
+      : this.#teamService.create(request);
 
     request$
       .pipe(

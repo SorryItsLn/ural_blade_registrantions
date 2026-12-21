@@ -3,6 +3,13 @@
   <p class="team-create__hint">Заполните данные — команда появится в списке.</p>
 
   <form class="team-create__form" novalidate (submit)="onSubmit($event)">
+    <lib-photo-upload
+      name="Команда"
+      [disabled]="isSubmitting()"
+      [src]="photoPreview()"
+      (fileSelected)="onPhotoSelected($event)"
+    />
+
     <div class="team-create__section">
       <h2 class="team-create__section-title">Команда</h2>
 

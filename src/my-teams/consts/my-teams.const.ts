@@ -15,3 +15,4 @@ export const TEAM_FIGHTERS_LIMITS: Record<string, { min: number; max: number }> 
   '12 на 12': { min: 12, max: 12 },
   '30 на 30': { min: 30, max: 30 },
 };
+export const TEAM_PHOTO_ERROR_FALLBACK = 'Не удалось загрузить фото команды.';

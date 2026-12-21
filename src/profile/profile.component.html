@@ -7,26 +7,15 @@
     <h1 class="profile__title">Профиль</h1>
     <p class="profile__hint">Измените данные и сохраните изменения.</p>
 
-    <div class="profile__photo-row">
-      <lib-avatar alt="Фото профиля" size="lg" [name]="userFullName()" [src]="avatarUrl()" />
-
-      <input
-        #photoInput
-        accept="image/*"
-        class="profile__file-input"
-        type="file"
-        [disabled]="isUploadingPhoto()"
-        (change)="onPhotoSelected($event)"
-      />
-      <lib-button
-        type="button"
-        variant="secondary"
-        [disabled]="isUploadingPhoto()"
-        (click)="photoInput.click()"
-      >
-        {{ isUploadingPhoto() ? 'Загружаем…' : 'Загрузить фото' }}
-      </lib-button>
-    </div>
+    <lib-photo-upload
+      alt="Фото профиля"
+      class="profile__photo-upload"
+      [disabled]="isUploadingPhoto()"
+      [name]="userFullName()"
+      [src]="avatarUrl()"
+      [uploading]="isUploadingPhoto()"
+      (fileSelected)="onPhotoSelected($event)"
+    />
 
     @if (photoError(); as message) {
       <p class="profile__error">{{ message }}</p>

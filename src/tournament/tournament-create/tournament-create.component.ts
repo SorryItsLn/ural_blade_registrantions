@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, minLength, required, validate } from '@angular/forms/signals';
-import { catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
+import { Observable, catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
 
 import {
   CreateTournamentRequest,
@@ -9,7 +9,12 @@ import {
   TournamentApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiButtonComponent, UiInputComponent, UiTextareaComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiInputComponent,
+  UiPhotoUploadComponent,
+  UiTextareaComponent,
+} from '@ural-sword/shared-ui';
 
 import { HOME_ROUTE } from '../../layout/consts';
 import { GENDER_LABELS } from '../../registration/consts';
@@ -43,7 +48,7 @@ const createEmptyTournament = (): TournamentCreateModel => ({
 
 @Component({
   selector: 'app-tournament-create',
-  imports: [UiButtonComponent, UiInputComponent, UiTextareaComponent],
+  imports: [UiButtonComponent, UiInputComponent, UiPhotoUploadComponent, UiTextareaComponent],
   templateUrl: './tournament-create.component.html',
   styleUrl: './tournament-create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,11 +59,14 @@ export class TournamentCreateComponent {
   readonly #destroyRef = inject(DestroyRef);
 
   readonly #model = signal<TournamentCreateModel>(createEmptyTournament());
+  readonly #photoFile = signal<File | null>(null);
 
   protected readonly HOME_ROUTE = HOME_ROUTE;
   protected readonly GENDER_LABELS = GENDER_LABELS;
   protected readonly nominations = this.#nominationService.nominationsEntities;
   protected readonly isSubmitting = signal(false);
+  protected readonly isUploadingPhoto = signal(false);
+  protected readonly photoPreview = signal<string | null>(null);
   protected readonly isCreated = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly selectedNominationIds = signal<string[]>([]);
@@ -128,6 +136,26 @@ export class TournamentCreateComponent {
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe();
+
+    this.#destroyRef.onDestroy(() => {
+      const preview = this.photoPreview();
+
+      if (preview?.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    });
+  }
+
+  protected onPhotoSelected(file: File): void {
+    const preview = this.photoPreview();
+
+    if (preview?.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+
+    this.photoPreview.set(URL.createObjectURL(file));
+    this.#photoFile.set(file);
+    this.errorMessage.set(null);
   }
 
   protected isNominationSelected(id: string): boolean {
@@ -183,7 +211,24 @@ export class TournamentCreateComponent {
               nomination_id: nominationId,
             }),
           );
-          return addNomination$.length ? combineLatest(addNomination$) : of(null);
+          const nominationRequests$: Observable<unknown> =
+            addNomination$.length ? combineLatest(addNomination$) : of(null);
+
+          return nominationRequests$.pipe(
+            switchMap(() => {
+              const photo = this.#photoFile();
+
+              if (!photo) {
+                return of(null);
+              }
+
+              this.isUploadingPhoto.set(true);
+
+              return this.#tournamentService
+                .uploadPhoto(response.key, photo)
+                .pipe(finalize(() => this.isUploadingPhoto.set(false)));
+            }),
+          );
         }),
         take(1),
         finalize(() => this.isSubmitting.set(false)),
@@ -197,6 +242,15 @@ export class TournamentCreateComponent {
   }
 
   protected resetForm(): void {
+    const preview = this.photoPreview();
+
+    if (preview?.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+
+    this.photoPreview.set(null);
+    this.#photoFile.set(null);
+    this.isUploadingPhoto.set(false);
     this.#model.set(createEmptyTournament());
     this.tournamentForm().reset();
     this.selectedNominationIds.set([]);

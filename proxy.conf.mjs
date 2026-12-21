@@ -14,6 +14,13 @@ const MEDIA_URL = process.env.MEDIA_URL;
 const api = {
   '/api': { target: API_URL, secure: false, changeOrigin: true, logLevel: 'debug' },
   '/users-bucket': { target: MEDIA_URL, secure: false, changeOrigin: true, logLevel: 'debug' },
+  '/tournaments-bucket': {
+    target: MEDIA_URL,
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
+  '/teams-bucket': { target: MEDIA_URL, secure: false, changeOrigin: true, logLevel: 'debug' },
 };
 
 export default api;

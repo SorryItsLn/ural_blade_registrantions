@@ -1,0 +1,16 @@
+<div class="photo-upload">
+  <lib-avatar size="lg" [alt]="alt()" [name]="name()" [src]="src()" />
+
+  <input
+    #fileInput
+    accept="image/*"
+    class="photo-upload__input"
+    type="file"
+    [disabled]="disabled()"
+    (change)="onFileSelected($event)"
+  />
+
+  <lib-button type="button" variant="secondary" [disabled]="disabled()" (click)="fileInput.click()">
+    {{ uploading() ? 'Загружаем…' : 'Загрузить фото' }}
+  </lib-button>
+</div>

@@ -1,5 +1,13 @@
 <lib-modal title="Редактировать турнир" (closed)="close()">
   <form class="tournament-edit-modal__form" (submit)="onSubmit($event)">
+    <lib-photo-upload
+      [disabled]="isSubmitting() || isUploadingPhoto()"
+      [name]="tournament().name"
+      [src]="photoPreview()"
+      [uploading]="isUploadingPhoto()"
+      (fileSelected)="onPhotoSelected($event)"
+    />
+
     <div class="tournament-edit-modal__row">
       <lib-input label="Название" [field]="tournamentForm.name" />
 
@@ -75,7 +83,11 @@
     }
 
     <div class="tournament-edit-modal__actions">
-      <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
+      <lib-button
+        type="submit"
+        [disabled]="isSubmitting() || isUploadingPhoto()"
+        [fullWidth]="true"
+      >
         {{ isSubmitting() ? 'Сохраняем…' : 'Сохранить' }}
       </lib-button>
       <lib-button type="button" variant="secondary" [fullWidth]="true" (click)="close()">

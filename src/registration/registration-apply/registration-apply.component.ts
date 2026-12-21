@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { CalendarDays, Clock, MapPin } from 'lucide-angular';
+import { CalendarDays, Clock, MapPin, Maximize2 } from 'lucide-angular';
 import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
@@ -22,14 +22,19 @@ import {
   getApiErrorMessage,
 } from '@ural-sword/modules';
 import {
+  UiAvatarComponent,
   UiBadgeComponent,
   UiButtonComponent,
+  UiIconButtonComponent,
   UiIconComponent,
+  UiLinkifiedTextComponent,
   UiLoaderComponent,
   UiModalComponent,
+  UiPhotoViewerComponent,
   UiSelectComponent,
 } from '@ural-sword/shared-ui';
 
+import { buildAvatarUrl } from '../../app/media-url';
 import { AUTH_ROUTING_BASE, AUTH_ROUTING_LINKS } from '../../auth/consts';
 import { TeamFormModalComponent } from '../../my-teams/team-form-modal';
 import {
@@ -46,10 +51,14 @@ import { isRegistrationOpen } from '../utils';
     DatePipe,
     RouterLink,
     TeamFormModalComponent,
+    UiAvatarComponent,
     UiBadgeComponent,
     UiButtonComponent,
+    UiIconButtonComponent,
     UiIconComponent,
+    UiLinkifiedTextComponent,
     UiLoaderComponent,
+    UiPhotoViewerComponent,
     UiModalComponent,
     UiSelectComponent,
   ],
@@ -101,6 +110,7 @@ export class RegistrationApplyComponent {
   protected readonly AUTH_REGISTRATION_URL = `/${AUTH_ROUTING_BASE}/${AUTH_ROUTING_LINKS.REGISTRATION}`;
   protected readonly RETURN_URL = this.#router.url;
   protected readonly MAP_PIN_ICON = MapPin;
+  protected readonly EXPAND_ICON = Maximize2;
   protected readonly CALENDAR_ICON = CalendarDays;
   protected readonly CLOCK_ICON = Clock;
 
@@ -173,6 +183,8 @@ export class RegistrationApplyComponent {
   });
   protected readonly isCreateTeamOpen = signal(false);
   protected readonly isRegistrationOpen = signal(false);
+  protected readonly viewerPhoto = signal<string | null>(null);
+  protected readonly viewerAlt = signal('');
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
@@ -183,6 +195,10 @@ export class RegistrationApplyComponent {
     })
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe();
+  }
+
+  protected getTournamentAvatar(photo: string | null): string | null {
+    return buildAvatarUrl(photo);
   }
 
   protected isNominationSelected(id: string): boolean {
@@ -205,6 +221,15 @@ export class RegistrationApplyComponent {
   protected onTeamSelected(teamId: string): void {
     this.selectedTeamId.set(teamId);
     this.errorMessage.set(null);
+  }
+
+  protected openPhoto(src: string, alt: string): void {
+    this.viewerPhoto.set(src);
+    this.viewerAlt.set(alt);
+  }
+
+  protected closePhoto(): void {
+    this.viewerPhoto.set(null);
   }
 
   protected openRegistration(): void {

@@ -19,10 +19,10 @@ import {
   getApiErrorMessage,
 } from '@ural-sword/modules';
 import {
-  UiAvatarComponent,
   UiButtonComponent,
   UiInputComponent,
   UiLoaderComponent,
+  UiPhotoUploadComponent,
   UiRadioGroupComponent,
 } from '@ural-sword/shared-ui';
 
@@ -73,10 +73,10 @@ const toProfileModel = (user: User): ProfileModel => ({
 @Component({
   selector: 'app-profile',
   imports: [
-    UiAvatarComponent,
     UiButtonComponent,
     UiInputComponent,
     UiLoaderComponent,
+    UiPhotoUploadComponent,
     UiRadioGroupComponent,
   ],
   templateUrl: './profile.component.html',
@@ -124,14 +124,7 @@ export class ProfileComponent {
     this.#load();
   }
 
-  protected onPhotoSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
+  protected onPhotoSelected(file: File): void {
     this.photoError.set(null);
     this.photoSuccess.set(null);
     this.isUploadingPhoto.set(true);
@@ -139,11 +132,9 @@ export class ProfileComponent {
     this.#userService
       .uploadPhoto(file)
       .pipe(
+        switchMap(() => this.#userService.getMe()),
         take(1),
-        finalize(() => {
-          this.isUploadingPhoto.set(false);
-          input.value = '';
-        }),
+        finalize(() => this.isUploadingPhoto.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe({

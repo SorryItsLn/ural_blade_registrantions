@@ -16,15 +16,20 @@ import {
   UserApiService,
   getApiErrorMessage,
 } from '@ural-sword/modules';
-import { UiButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
+import {
+  UiButtonComponent,
+  UiLoaderComponent,
+  UiPhotoViewerComponent,
+} from '@ural-sword/shared-ui';
 
+import { buildAvatarUrl } from '../app/media-url';
 import { GENDER_LABELS } from '../registration/consts';
 import { MY_TEAMS_BASE, MY_TEAMS_ERROR_FALLBACK, MY_TEAMS_ROUTING_LINKS } from './consts';
 import { TeamFormModalComponent } from './team-form-modal';
 
 @Component({
   selector: 'app-my-teams',
-  imports: [TeamFormModalComponent, UiButtonComponent, UiLoaderComponent],
+  imports: [TeamFormModalComponent, UiButtonComponent, UiLoaderComponent, UiPhotoViewerComponent],
   templateUrl: './my-teams.component.html',
   styleUrl: './my-teams.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,11 +50,36 @@ export class MyTeamsComponent {
     return user ? this.teams().filter((team) => team.creator === user.id) : [];
   });
   protected readonly editingTeam = signal<Team | null>(null);
+  protected readonly viewerPhoto = signal<string | null>(null);
+  protected readonly viewerAlt = signal('');
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
     this.#load();
+  }
+
+  protected openPhoto(src: string, alt: string): void {
+    this.viewerPhoto.set(src);
+    this.viewerAlt.set(alt);
+  }
+
+  protected closePhoto(): void {
+    this.viewerPhoto.set(null);
+  }
+
+  protected getTeamAvatar(team: Team): string | null {
+    return buildAvatarUrl(team.avatar_photo);
+  }
+
+  protected getTeamInitials(team: Team): string {
+    return team.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase();
   }
 
   protected getFighterSummary(team: Team): string {

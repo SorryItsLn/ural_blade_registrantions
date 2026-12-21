@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.photo-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  &__input {
+    display: none;
+  }
+}

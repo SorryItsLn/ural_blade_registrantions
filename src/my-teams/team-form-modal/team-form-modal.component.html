@@ -1,5 +1,13 @@
 <lib-modal size="lg" [title]="title()" (closed)="close()">
   <form class="team-form-modal__form" novalidate (submit)="onSubmit($event)">
+    <lib-photo-upload
+      [disabled]="isSubmitting() || isUploadingPhoto()"
+      [name]="team()?.name ?? 'Команда'"
+      [src]="photoPreview()"
+      [uploading]="isUploadingPhoto()"
+      (fileSelected)="onPhotoSelected($event)"
+    />
+
     <div class="team-form-modal__section">
       <h3 class="team-form-modal__section-title">Команда</h3>
 
@@ -116,7 +124,11 @@
     }
 
     <div class="team-form-modal__actions">
-      <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
+      <lib-button
+        type="submit"
+        [disabled]="isSubmitting() || isUploadingPhoto()"
+        [fullWidth]="true"
+      >
         {{ submitLabel() }}
       </lib-button>
       <lib-button type="button" variant="secondary" [fullWidth]="true" (click)="close()">

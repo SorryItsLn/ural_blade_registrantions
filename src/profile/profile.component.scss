@@ -18,16 +18,8 @@
     @include typography.text_muted;
   }
 
-  &__photo-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+  &__photo-upload {
     margin-top: 24px;
-    gap: 16px;
-  }
-
-  &__file-input {
-    display: none;
   }
 
   &__form {

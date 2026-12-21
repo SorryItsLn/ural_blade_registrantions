@@ -15,22 +15,43 @@
   } @else if (myTeams().length) {
     <div class="my-teams__list">
       @for (team of myTeams(); track team.id) {
+        @let teamAvatar = getTeamAvatar(team);
+
         <article class="my-teams__card">
-          <h2 class="my-teams__name">{{ team.name }}</h2>
+          <div class="my-teams__content">
+            @if (teamAvatar; as photo) {
+              <button
+                class="my-teams__photo"
+                type="button"
+                [attr.aria-label]="'Открыть фото команды ' + team.name"
+                (click)="openPhoto(photo, team.name)"
+              >
+                <img class="my-teams__photo-image" [alt]="team.name" [src]="photo" />
+              </button>
+            } @else {
+              <span class="my-teams__photo my-teams__photo_empty">{{ getTeamInitials(team) }}</span>
+            }
 
-          <div class="my-teams__meta">
-            <span class="my-teams__meta-item">{{ GENDER_LABELS[team.gender] }}</span>
-            <span class="my-teams__meta-item">{{ team.nomination_type }}</span>
-          </div>
+            <div class="my-teams__details">
+              <h2 class="my-teams__name">{{ team.name }}</h2>
 
-          <div class="my-teams__roster">
-            <div class="my-teams__roster-row">
-              <span class="my-teams__roster-label">Бойцы ({{ team.fighters.length }})</span>
-              <span class="my-teams__roster-value">{{ getFighterSummary(team) }}</span>
-            </div>
-            <div class="my-teams__roster-row">
-              <span class="my-teams__roster-label"> Саппорты ({{ team.supports.length }}) </span>
-              <span class="my-teams__roster-value">{{ getSupportSummary(team) }}</span>
+              <div class="my-teams__meta">
+                <span class="my-teams__meta-item">{{ GENDER_LABELS[team.gender] }}</span>
+                <span class="my-teams__meta-item">{{ team.nomination_type }}</span>
+              </div>
+
+              <div class="my-teams__roster">
+                <div class="my-teams__roster-row">
+                  <span class="my-teams__roster-label">Бойцы ({{ team.fighters.length }})</span>
+                  <span class="my-teams__roster-value">{{ getFighterSummary(team) }}</span>
+                </div>
+                <div class="my-teams__roster-row">
+                  <span class="my-teams__roster-label">
+                    Саппорты ({{ team.supports.length }})
+                  </span>
+                  <span class="my-teams__roster-value">{{ getSupportSummary(team) }}</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -46,5 +67,9 @@
 
   @if (editingTeam(); as team) {
     <app-team-form-modal [team]="team" (closed)="closeEdit()" (updated)="onUpdated()" />
+  }
+
+  @if (viewerPhoto(); as photo) {
+    <lib-photo-viewer [alt]="viewerAlt()" [src]="photo" (closed)="closePhoto()" />
   }
 </section>

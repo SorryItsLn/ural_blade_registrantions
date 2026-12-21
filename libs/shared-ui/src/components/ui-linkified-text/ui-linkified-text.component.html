@@ -1,0 +1,9 @@
+@for (part of parts(); track $index) {
+  @if (part.href) {
+    <a class="linkified-text__link" rel="noopener noreferrer" target="_blank" [href]="part.href">{{
+      part.text
+    }}</a>
+  } @else {
+    <span>{{ part.text }}</span>
+  }
+}

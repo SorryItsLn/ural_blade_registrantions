@@ -1,0 +1,18 @@
+<div class="ui-search">
+  <lib-icon aria-hidden="true" class="ui-search__icon" [icon]="SEARCH_ICON" [size]="18" />
+
+  <input
+    class="ui-search__input"
+    type="search"
+    [attr.aria-label]="ariaLabel() ?? placeholder()"
+    [placeholder]="placeholder()"
+    [value]="value()"
+    (input)="onInput($event)"
+  />
+
+  @if (value()) {
+    <button aria-label="Очистить поиск" class="ui-search__clear" type="button" (click)="clear()">
+      <lib-icon aria-hidden="true" [icon]="CLEAR_ICON" [size]="16" />
+    </button>
+  }
+</div>

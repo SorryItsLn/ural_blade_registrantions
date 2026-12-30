@@ -99,7 +99,9 @@ export class TournamentEditModalComponent {
   );
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
-  protected readonly nominations = this.#nominationService.nominationsEntities;
+  protected readonly nominations = computed(() =>
+    this.#nominationService.nominationsEntities().filter((nomination) => nomination.prefix),
+  );
   protected readonly inTournamentIds = computed(
     () => new Set(this.tournament().nominations.map((nomination) => nomination.id)),
   );

@@ -15,6 +15,8 @@ import {
   UiLinkifiedTextComponent,
   UiLoaderComponent,
   UiPhotoViewerComponent,
+  UiSearchComponent,
+  matchesTrigramSearch,
 } from '@ural-sword/shared-ui';
 
 import { buildAvatarUrl } from '../../app/media-url';
@@ -41,6 +43,7 @@ import { RegistrationStatus, getRegistrationStatus } from '../utils';
     UiLinkifiedTextComponent,
     UiLoaderComponent,
     UiPhotoViewerComponent,
+    UiSearchComponent,
   ],
   templateUrl: './registration-list.component.html',
   styleUrl: './registration-list.component.scss',
@@ -74,12 +77,28 @@ export class RegistrationListComponent {
   protected readonly updateSuccessMessage = signal<string | null>(null);
   protected readonly viewerPhoto = signal<string | null>(null);
   protected readonly viewerAlt = signal('');
+  protected readonly searchQuery = signal('');
   protected readonly isLoading = computed(() => this.#tournaments() === undefined);
   protected readonly tournaments = computed(() =>
     [...(this.#tournaments() ?? [])].sort((first, second) =>
       first.date_start.localeCompare(second.date_start),
     ),
   );
+  protected readonly filteredTournaments = computed(() => {
+    const query = this.searchQuery();
+
+    if (!query.trim()) {
+      return this.tournaments();
+    }
+
+    return this.tournaments().filter((tournament) =>
+      matchesTrigramSearch(query, getTournamentSearchText(tournament)),
+    );
+  });
+
+  protected onSearch(value: string): void {
+    this.searchQuery.set(value);
+  }
 
   protected openEdit(tournament: Tournament): void {
     this.updateSuccessMessage.set(null);
@@ -112,4 +131,15 @@ export class RegistrationListComponent {
   protected getStatus(tournament: Tournament): RegistrationStatus {
     return getRegistrationStatus(tournament);
   }
+}
+
+function getTournamentSearchText(tournament: Tournament): string {
+  const nominations = tournament.nominations ?? [];
+
+  return [
+    tournament.name,
+    tournament.city,
+    tournament.description ?? '',
+    ...nominations.map((nomination) => `${nomination.name} ${nomination.prefix ?? ''}`),
+  ].join(' ');
 }

@@ -26,6 +26,17 @@
     flex-shrink: 0;
   }
 
+  &__search {
+    max-width: 480px;
+    margin-top: 24px;
+  }
+
+  &__search-empty {
+    margin-top: 24px;
+
+    @include typography.text_muted;
+  }
+
   &__list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

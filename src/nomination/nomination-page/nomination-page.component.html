@@ -14,6 +14,44 @@
     <p class="nomination-page__success">{{ message }}</p>
   }
 
+  @if (!isLoading() && !loadErrorMessage() && nominations().length) {
+    <section aria-label="Фильтры номинаций" class="nomination-page__filters">
+      <div class="nomination-page__filter-row">
+        <span class="nomination-page__filter-label">Префикс</span>
+        <div class="nomination-page__chips">
+          @for (option of PREFIX_FILTER_OPTIONS; track option.value) {
+            <button
+              class="nomination-page__chip"
+              type="button"
+              [attr.aria-pressed]="selectedPrefix() === option.value"
+              [class.nomination-page__chip_active]="selectedPrefix() === option.value"
+              (click)="selectPrefix(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="nomination-page__filter-row">
+        <span class="nomination-page__filter-label">Пол</span>
+        <div class="nomination-page__chips">
+          @for (option of GENDER_FILTER_OPTIONS; track option.value) {
+            <button
+              class="nomination-page__chip"
+              type="button"
+              [attr.aria-pressed]="selectedGender() === option.value"
+              [class.nomination-page__chip_active]="selectedGender() === option.value"
+              (click)="selectGender(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
   <section class="nomination-page__list-section">
     @if (isLoading()) {
       <lib-loader />
@@ -41,6 +79,8 @@
           </div>
         </div>
       }
+    } @else if (nominations().length) {
+      <p class="nomination-page__hint">Нет номинаций по выбранным фильтрам.</p>
     } @else {
       <p class="nomination-page__hint">Пока нет номинаций. Создайте первую.</p>
     }

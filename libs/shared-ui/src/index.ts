@@ -13,4 +13,6 @@ export * from './components/ui-linkified-text';
 export * from './components/ui-loader';
 export * from './components/ui-modal';
 export * from './components/ui-input';
+export * from './components/ui-search';
 export * from './utils/form-control-wrapper';
+export * from './utils/trigram-search';

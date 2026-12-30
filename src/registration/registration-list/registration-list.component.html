@@ -9,109 +9,124 @@
   @if (isLoading()) {
     <lib-loader />
   } @else if (tournaments().length) {
-    <div class="registration-list__grid">
-      @for (tournament of tournaments(); track tournament.id) {
-        @let status = getStatus(tournament);
-        @let tournamentPhoto = getTournamentAvatar(tournament);
+    <lib-search
+      class="registration-list__search"
+      placeholder="Поиск турниров"
+      [value]="searchQuery()"
+      (valueChange)="onSearch($event)"
+    />
 
-        <article class="registration-list__card">
-          <a
-            class="registration-list__card-link"
-            [attr.aria-label]="'Открыть турнир ' + tournament.name"
-            [routerLink]="[APPLY_URL, tournament.id]"
-          ></a>
+    @if (filteredTournaments().length) {
+      <div class="registration-list__grid">
+        @for (tournament of filteredTournaments(); track tournament.id) {
+          @let status = getStatus(tournament);
+          @let tournamentPhoto = getTournamentAvatar(tournament);
 
-          <div class="registration-list__header">
-            <span class="registration-list__number">{{ $index + 1 }}</span>
+          <article class="registration-list__card">
+            <a
+              class="registration-list__card-link"
+              [attr.aria-label]="'Открыть турнир ' + tournament.name"
+              [routerLink]="[APPLY_URL, tournament.id]"
+            ></a>
 
-            <div class="registration-list__header-actions">
-              <span
-                class="registration-list__status"
-                [class.registration-list__status_closed]="status === 'closed'"
-                [class.registration-list__status_open]="status === 'open'"
-                [class.registration-list__status_upcoming]="status === 'upcoming'"
-              >
-                {{ REGISTRATION_STATUS_LABELS[status] }}
-              </span>
+            <div class="registration-list__header">
+              <span class="registration-list__number">{{ $index + 1 }}</span>
 
-              @if (tournamentPhoto; as photo) {
-                <lib-icon-button
-                  ariaLabel="Открыть фото турнира"
-                  variant="outlined"
-                  (click)="openPhoto(photo, tournament.name)"
+              <div class="registration-list__header-actions">
+                <span
+                  class="registration-list__status"
+                  [class.registration-list__status_closed]="status === 'closed'"
+                  [class.registration-list__status_open]="status === 'open'"
+                  [class.registration-list__status_upcoming]="status === 'upcoming'"
                 >
-                  <lib-icon aria-hidden="true" [icon]="EXPAND_ICON" [size]="16" />
-                </lib-icon-button>
+                  {{ REGISTRATION_STATUS_LABELS[status] }}
+                </span>
+
+                @if (tournamentPhoto; as photo) {
+                  <lib-icon-button
+                    ariaLabel="Открыть фото турнира"
+                    variant="outlined"
+                    (click)="openPhoto(photo, tournament.name)"
+                  >
+                    <lib-icon aria-hidden="true" [icon]="EXPAND_ICON" [size]="16" />
+                  </lib-icon-button>
+                }
+
+                @if (isAdmin()) {
+                  <lib-icon-button
+                    ariaLabel="Редактировать турнир"
+                    variant="outlined"
+                    (click)="openEdit(tournament)"
+                  >
+                    <lib-icon aria-hidden="true" [icon]="PENCIL_ICON" [size]="16" />
+                  </lib-icon-button>
+                }
+              </div>
+            </div>
+
+            @if (tournamentPhoto; as photo) {
+              <div class="registration-list__cover">
+                <img class="registration-list__cover-image" [alt]="tournament.name" [src]="photo" />
+                <h2 class="registration-list__cover-title">{{ tournament.name }}</h2>
+              </div>
+            } @else {
+              <div class="registration-list__title-row">
+                <lib-avatar size="md" [name]="tournament.name" />
+                <h2 class="registration-list__name">{{ tournament.name }}</h2>
+              </div>
+            }
+
+            @if (tournament.description) {
+              <lib-linkified-text
+                class="registration-list__description"
+                [text]="tournament.description"
+              />
+            }
+
+            <div class="registration-list__badges">
+              <lib-badge tone="sage">
+                <lib-icon aria-hidden="true" [icon]="MAP_PIN_ICON" [size]="14" />
+                {{ tournament.city }}
+              </lib-badge>
+              <lib-badge tone="amber">
+                <lib-icon aria-hidden="true" [icon]="CALENDAR_ICON" [size]="14" />
+                {{ tournament.date_start | date: 'd MMMM' }} —
+                {{ tournament.date_finish | date: 'd MMMM y' }}
+              </lib-badge>
+            </div>
+
+            <p class="registration-list__meta">
+              Регистрация: {{ tournament.date_start_registration | date: 'd MMMM' }} —
+              {{ tournament.date_finish_registration | date: 'd MMMM' }}
+            </p>
+
+            <div class="registration-list__actions">
+              @if (status === 'open') {
+                <lib-button [link]="[APPLY_URL, tournament.id]">Зарегистрироваться</lib-button>
+              } @else if (status === 'upcoming') {
+                <span class="registration-list__note">
+                  Старт регистрации {{ tournament.date_start_registration | date: 'd MMMM' }}
+                </span>
+              } @else {
+                <span class="registration-list__note">Регистрация завершена</span>
               }
 
               @if (isAdmin()) {
-                <lib-icon-button
-                  ariaLabel="Редактировать турнир"
-                  variant="outlined"
-                  (click)="openEdit(tournament)"
+                <lib-button
+                  size="sm"
+                  variant="secondary"
+                  [link]="[REGISTRATIONS_URL, tournament.id]"
                 >
-                  <lib-icon aria-hidden="true" [icon]="PENCIL_ICON" [size]="16" />
-                </lib-icon-button>
+                  О турнире
+                </lib-button>
               }
             </div>
-          </div>
-
-          @if (tournamentPhoto; as photo) {
-            <div class="registration-list__cover">
-              <img class="registration-list__cover-image" [alt]="tournament.name" [src]="photo" />
-              <h2 class="registration-list__cover-title">{{ tournament.name }}</h2>
-            </div>
-          } @else {
-            <div class="registration-list__title-row">
-              <lib-avatar size="md" [name]="tournament.name" />
-              <h2 class="registration-list__name">{{ tournament.name }}</h2>
-            </div>
-          }
-
-          @if (tournament.description) {
-            <lib-linkified-text
-              class="registration-list__description"
-              [text]="tournament.description"
-            />
-          }
-
-          <div class="registration-list__badges">
-            <lib-badge tone="sage">
-              <lib-icon aria-hidden="true" [icon]="MAP_PIN_ICON" [size]="14" />
-              {{ tournament.city }}
-            </lib-badge>
-            <lib-badge tone="amber">
-              <lib-icon aria-hidden="true" [icon]="CALENDAR_ICON" [size]="14" />
-              {{ tournament.date_start | date: 'd MMMM' }} —
-              {{ tournament.date_finish | date: 'd MMMM y' }}
-            </lib-badge>
-          </div>
-
-          <p class="registration-list__meta">
-            Регистрация: {{ tournament.date_start_registration | date: 'd MMMM' }} —
-            {{ tournament.date_finish_registration | date: 'd MMMM' }}
-          </p>
-
-          <div class="registration-list__actions">
-            @if (status === 'open') {
-              <lib-button [link]="[APPLY_URL, tournament.id]">Зарегистрироваться</lib-button>
-            } @else if (status === 'upcoming') {
-              <span class="registration-list__note">
-                Старт регистрации {{ tournament.date_start_registration | date: 'd MMMM' }}
-              </span>
-            } @else {
-              <span class="registration-list__note">Регистрация завершена</span>
-            }
-
-            @if (isAdmin()) {
-              <lib-button size="sm" variant="secondary" [link]="[REGISTRATIONS_URL, tournament.id]">
-                О турнире
-              </lib-button>
-            }
-          </div>
-        </article>
-      }
-    </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="registration-list__search-empty">Ничего не найдено. Попробуйте изменить запрос.</p>
+    }
   } @else {
     <p class="registration-list__hint">Пока нет актуальных турниров.</p>
   }

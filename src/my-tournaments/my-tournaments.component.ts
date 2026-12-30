@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { CalendarDays, Clock, MapPin } from 'lucide-angular';
@@ -10,6 +17,7 @@ import {
   NominationApiService,
   Tournament,
   TournamentApiService,
+  UserTournament,
   UserTournamentApiService,
   UserTournamentNomination,
   getApiErrorMessage,
@@ -22,6 +30,8 @@ import {
   UiIconComponent,
   UiLinkifiedTextComponent,
   UiLoaderComponent,
+  UiSearchComponent,
+  matchesTrigramSearch,
 } from '@ural-sword/shared-ui';
 
 import { buildAvatarUrl } from '../app/media-url';
@@ -45,6 +55,7 @@ import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
     UiIconComponent,
     UiLinkifiedTextComponent,
     UiLoaderComponent,
+    UiSearchComponent,
   ],
   templateUrl: './my-tournaments.component.html',
   styleUrl: './my-tournaments.component.scss',
@@ -64,11 +75,30 @@ export class MyTournamentsComponent {
   protected readonly MAP_PIN_ICON = MapPin;
   protected readonly CALENDAR_ICON = CalendarDays;
   protected readonly CLOCK_ICON = Clock;
+  protected readonly searchQuery = signal('');
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly filteredTournaments = computed(() => {
+    const query = this.searchQuery();
+
+    if (!query.trim()) {
+      return this.tournaments();
+    }
+
+    return this.tournaments().filter((tournament) =>
+      matchesTrigramSearch(
+        query,
+        getMyTournamentSearchText(tournament, this.getTournamentDetails(tournament.tournament_id)),
+      ),
+    );
+  });
 
   constructor() {
     this.#load();
+  }
+
+  protected onSearch(value: string): void {
+    this.searchQuery.set(value);
   }
 
   protected formatNomination(nomination: UserTournamentNomination): string {
@@ -137,4 +167,21 @@ export class MyTournamentsComponent {
           this.errorMessage.set(getApiErrorMessage(error, MY_TOURNAMENTS_ERROR_FALLBACK)),
       });
   }
+}
+
+function getMyTournamentSearchText(
+  registration: UserTournament,
+  tournament: Tournament | null,
+): string {
+  const registeredNominations = registration.nominations ?? [];
+  const tournamentNominations = tournament?.nominations ?? [];
+
+  return [
+    registration.tournament,
+    tournament?.name ?? '',
+    tournament?.city ?? '',
+    tournament?.description ?? '',
+    ...registeredNominations.map((nomination) => nomination.name),
+    ...tournamentNominations.map((nomination) => `${nomination.name} ${nomination.prefix ?? ''}`),
+  ].join(' ');
 }

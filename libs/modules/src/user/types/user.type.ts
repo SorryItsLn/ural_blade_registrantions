@@ -12,13 +12,16 @@ export type User = {
   city: string;
   avatar_photo: string | null;
   username: string;
+  marshal: boolean;
 };
 
-export type CreateUserRequest = Omit<User, 'id' | 'avatar_photo'> & { password: string };
+export type CreateUserRequest = Omit<User, 'id' | 'avatar_photo' | 'marshal'> & {
+  password: string;
+};
 
 export type CreateUserResponse = ApiStatusResponse;
 
-export type UpdateUserRequest = Omit<CreateUserRequest, 'password'>;
+export type UpdateUserRequest = Omit<CreateUserRequest, 'password' | 'username'>;
 
 export type UpdateUserResponse = ApiStatusResponse;
 

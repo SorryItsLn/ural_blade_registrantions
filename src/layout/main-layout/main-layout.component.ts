@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import { filter, map, pairwise, startWith } from 'rxjs';
 
+import { AuthService } from '@ural-sword/modules';
+
+import { AUTH_ROUTING_BASE } from '../../auth/consts';
 import { HeaderComponent } from '../header';
 import { SidebarComponent } from '../sidebar';
 
@@ -15,6 +18,7 @@ import { SidebarComponent } from '../sidebar';
 })
 export class MainLayoutComponent {
   readonly #router = inject(Router);
+  readonly #authService = inject(AuthService);
 
   protected readonly isSidebarOpen = signal(false);
   protected readonly fullWidth = toSignal(
@@ -25,6 +29,16 @@ export class MainLayoutComponent {
     ),
     { initialValue: false },
   );
+
+  constructor() {
+    toObservable(this.#authService.isAuth)
+      .pipe(
+        pairwise(),
+        filter(([wasAuth, isAuth]) => wasAuth && !isAuth),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.#redirectToAuth());
+  }
 
   protected toggleSidebar(): void {
     this.isSidebarOpen.update((isOpen) => !isOpen);
@@ -42,5 +56,13 @@ export class MainLayoutComponent {
     }
 
     return route.data['fullWidth'] === true;
+  }
+
+  #redirectToAuth(): void {
+    if (this.#router.url.startsWith(`/${AUTH_ROUTING_BASE}`)) {
+      return;
+    }
+
+    void this.#router.navigateByUrl(`/${AUTH_ROUTING_BASE}`);
   }
 }

@@ -67,8 +67,12 @@ export class TournamentInfoComponent {
   }
 
   protected openGroups(nomination: MassNominationRegistration): void {
+    const fullNomination = this.#nominationService
+      .nominationsEntities()
+      .find((item) => item.id === nomination.nomination_id);
+
     this.groupNomination.set({
-      id: nomination.nomination_id,
+      name: fullNomination?.name ?? nomination.name,
       label: this.formatNominationLabel(nomination),
     });
   }

@@ -26,6 +26,7 @@
       <div class="my-tournaments__list">
         @for (tournament of filteredTournaments(); track tournament.tournament_id) {
           @let details = getTournamentDetails(tournament.tournament_id);
+          @let participantCounts = getParticipantCounts(tournament.tournament_id);
           @let status = details ? getStatus(details) : null;
           @let singleNominations = getSingleNominations(tournament.nominations);
           @let massNominations = getMassNominations(tournament.nominations);
@@ -116,7 +117,9 @@
 
                 <div class="my-tournaments__detail">
                   <dt>Участники</dt>
-                  <dd>{{ info.users.length }} участников · {{ info.teams.length }} команд</dd>
+                  <dd>
+                    {{ participantCounts.users }} участников · {{ participantCounts.teams }} команд
+                  </dd>
                 </div>
               </dl>
             }

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  OnInit,
   computed,
   inject,
   input,
@@ -25,6 +26,7 @@ import {
 import {
   UiButtonComponent,
   UiInputComponent,
+  UiLoaderComponent,
   UiModalComponent,
   UiPhotoUploadComponent,
   UiTextareaComponent,
@@ -32,7 +34,11 @@ import {
 
 import { buildAvatarUrl } from '../../app/media-url';
 import { GENDER_LABELS } from '../../registration/consts';
-import { TOURNAMENT_PHOTO_ERROR_FALLBACK, TOURNAMENT_UPDATE_ERROR_FALLBACK } from '../consts';
+import {
+  TOURNAMENT_DETAILS_ERROR_FALLBACK,
+  TOURNAMENT_PHOTO_ERROR_FALLBACK,
+  TOURNAMENT_UPDATE_ERROR_FALLBACK,
+} from '../consts';
 
 type TournamentEditModel = {
   name: string;
@@ -75,6 +81,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
   imports: [
     UiButtonComponent,
     UiInputComponent,
+    UiLoaderComponent,
     UiModalComponent,
     UiPhotoUploadComponent,
     UiTextareaComponent,
@@ -83,7 +90,7 @@ function toEditModel(tournament: Tournament): TournamentEditModel {
   styleUrl: './tournament-edit-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TournamentEditModalComponent {
+export class TournamentEditModalComponent implements OnInit {
   readonly #tournamentService = inject(TournamentApiService);
   readonly #nominationService = inject(NominationApiService);
   readonly #destroyRef = inject(DestroyRef);
@@ -92,10 +99,12 @@ export class TournamentEditModalComponent {
   readonly updated = output<void>();
   readonly closed = output<void>();
 
-  readonly #model = linkedSignal<TournamentEditModel>(() => toEditModel(this.tournament()));
+  readonly #details = signal<Tournament | null>(null);
+  readonly #currentTournament = computed(() => this.#details() ?? this.tournament());
+  readonly #model = linkedSignal<TournamentEditModel>(() => toEditModel(this.#currentTournament()));
   readonly #selectedPhotoPreview = signal<string | null>(null);
   readonly #selectedNominationIds = linkedSignal<string[]>(() =>
-    this.tournament().nominations.map((nomination) => nomination.id),
+    this.#currentTournament().nominations.map((nomination) => nomination.id),
   );
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
@@ -103,12 +112,14 @@ export class TournamentEditModalComponent {
     this.#nominationService.nominationsEntities().filter((nomination) => nomination.prefix),
   );
   protected readonly inTournamentIds = computed(
-    () => new Set(this.tournament().nominations.map((nomination) => nomination.id)),
+    () => new Set(this.#currentTournament().nominations.map((nomination) => nomination.id)),
   );
+  protected readonly isLoadingDetails = signal(true);
+  protected readonly loadError = signal<string | null>(null);
   protected readonly isSubmitting = signal(false);
   protected readonly isUploadingPhoto = signal(false);
   protected readonly photoPreview = computed(
-    () => this.#selectedPhotoPreview() ?? buildAvatarUrl(this.tournament().avatar_photo),
+    () => this.#selectedPhotoPreview() ?? buildAvatarUrl(this.#currentTournament().avatar_photo),
   );
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly tournamentForm = form(this.#model, (path) => {
@@ -178,6 +189,28 @@ export class TournamentEditModalComponent {
       .subscribe();
   }
 
+  ngOnInit(): void {
+    this.#tournamentService
+      .getByKey(this.tournament().id)
+      .pipe(
+        take(1),
+        catchError((error: unknown) => {
+          this.loadError.set(getApiErrorMessage(error, TOURNAMENT_DETAILS_ERROR_FALLBACK));
+          return of(null);
+        }),
+        finalize(() => this.isLoadingDetails.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe((response) => {
+        if (response?.tournament) {
+          this.#details.set(response.tournament);
+          return;
+        }
+
+        this.loadError.set(TOURNAMENT_DETAILS_ERROR_FALLBACK);
+      });
+  }
+
   protected close(): void {
     if (this.isSubmitting() || this.isUploadingPhoto()) {
       return;
@@ -199,7 +232,7 @@ export class TournamentEditModalComponent {
     this.isUploadingPhoto.set(true);
 
     this.#tournamentService
-      .uploadPhoto(this.tournament().id, file)
+      .uploadPhoto(this.#currentTournament().id, file)
       .pipe(
         take(1),
         finalize(() => this.isUploadingPhoto.set(false)),
@@ -249,7 +282,7 @@ export class TournamentEditModalComponent {
       return;
     }
 
-    const tournament = this.tournament();
+    const tournament = this.#currentTournament();
     const model = this.#model();
     const request: UpdateTournamentRequest = {
       name: model.name.trim(),

@@ -39,7 +39,7 @@ export class TournamentApiService extends signalStore(
       .pipe(
         map(({ status, tournament }) => ({
           status,
-          tournament: tournament ? normalizeTournament(tournament) : null,
+          tournament: tournament ? normalizeTournament({ ...tournament, id: key }) : null,
         })),
         tap(({ tournament }) => {
           if (tournament) patchState(this, setEntity(tournament, tournamentEntityConfig));

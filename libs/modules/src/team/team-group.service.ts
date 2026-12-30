@@ -34,6 +34,7 @@ const GROUP_TITLE_KEYS = [
   'number',
   'name',
   'title',
+  'index',
 ];
 const TEAM_NAMES_KEYS = ['name', 'team_name', 'teamName', 'title'];
 const GROUP_FIELD_KEYS = ['group', 'group_number', 'group_name', 'group_title', 'group_id'];
@@ -63,7 +64,7 @@ function normalizeTeamGroupsResponse(raw: unknown): CreateTeamGroupsResponse {
 
   const root = unwrapResponse(raw);
   const filePath = findString(root, FILE_PATH_KEYS) ?? '';
-  const groupsSource = findGroupsSource(root);
+  const groupsSource = findGroupsSource(root) ?? findWrappedGroupsSource(raw);
 
   return {
     status: 'ok',
@@ -96,6 +97,34 @@ function findGroupsSource(root: UnknownRecord): unknown {
   for (const key of GROUPS_KEYS) {
     if (key in root) {
       return root[key];
+    }
+  }
+
+  return undefined;
+}
+
+function findWrappedGroupsSource(raw: unknown): unknown {
+  if (!isRecord(raw)) {
+    return undefined;
+  }
+
+  for (const key of WRAPPER_KEYS) {
+    const nested = raw[key];
+
+    if (Array.isArray(nested)) {
+      return nested;
+    }
+
+    if (isRecord(nested)) {
+      const groups = findGroupsSource(nested);
+
+      if (groups !== undefined) {
+        return groups;
+      }
+
+      if (hasAnyKey(nested, GROUP_TEAM_KEYS)) {
+        return nested;
+      }
     }
   }
 

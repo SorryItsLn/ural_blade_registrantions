@@ -32,7 +32,8 @@
       box-shadow: 0 0 0 3px var(--primary-light);
     }
 
-    &:disabled {
+    &:disabled,
+    &:read-only {
       background-color: var(--surface-alt);
       color: var(--text-faint);
       cursor: default;

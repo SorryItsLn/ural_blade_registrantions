@@ -23,7 +23,7 @@ import { TEAM_GROUPS_DOWNLOAD_ERROR_FALLBACK, TEAM_GROUPS_ERROR_FALLBACK } from 
 
 type TeamGroupsModel = { n_groups: string; seed: string };
 
-export type TeamGroupsNomination = { id: string; label: string };
+export type TeamGroupsNomination = { name: string; label: string };
 
 const createEmptyModel = (): TeamGroupsModel => ({ n_groups: '2', seed: '0' });
 
@@ -108,7 +108,7 @@ export class TeamGroupsModalComponent {
     this.#teamGroupService
       .createGroups({
         tournament_id: this.tournamentId(),
-        nomination: this.nomination().label,
+        nomination: this.nomination().name,
         n_groups: Number(model.n_groups),
         seed: Number(model.seed),
       })

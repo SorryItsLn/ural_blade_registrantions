@@ -10,15 +10,17 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { CalendarDays, Clock, MapPin } from 'lucide-angular';
-import { catchError, finalize, forkJoin, map, of, take } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
+  AuthService,
   Nomination,
   NominationApiService,
+  RegistrationApiService,
+  TeamApiService,
   Tournament,
   TournamentApiService,
   UserTournament,
-  UserTournamentApiService,
   UserTournamentNomination,
   getApiErrorMessage,
   getNominationLabel,
@@ -43,6 +45,8 @@ import {
 } from '../registration/consts';
 import { RegistrationStatus, getRegistrationStatus } from '../registration/utils';
 import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
+import { buildMyTournamentsData } from './utils';
+import type { MyTournamentCounts } from './utils';
 
 @Component({
   selector: 'app-my-tournaments',
@@ -62,13 +66,16 @@ import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyTournamentsComponent {
-  readonly #userTournamentService = inject(UserTournamentApiService);
+  readonly #authService = inject(AuthService);
   readonly #tournamentService = inject(TournamentApiService);
   readonly #nominationService = inject(NominationApiService);
+  readonly #registrationService = inject(RegistrationApiService);
+  readonly #teamService = inject(TeamApiService);
   readonly #destroyRef = inject(DestroyRef);
   readonly #tournamentDetails = signal<Record<string, Tournament>>({});
+  readonly #participantCounts = signal<Record<string, MyTournamentCounts>>({});
 
-  protected readonly tournaments = this.#userTournamentService.userTournamentsEntities;
+  protected readonly tournaments = signal<UserTournament[]>([]);
   protected readonly TOURNAMENTS_URL = TOURNAMENTS_ROUTE;
   protected readonly APPLY_URL = `/${REGISTRATION_ROUTING_BASE}/${REGISTRATION_ROUTING_LINKS.APPLY}`;
   protected readonly REGISTRATION_STATUS_LABELS = REGISTRATION_STATUS_LABELS;
@@ -121,6 +128,10 @@ export class MyTournamentsComponent {
     return this.#tournamentDetails()[id] ?? null;
   }
 
+  protected getParticipantCounts(id: string): MyTournamentCounts {
+    return this.#participantCounts()[id] ?? { users: 0, teams: 0 };
+  }
+
   protected getStatus(tournament: Tournament): RegistrationStatus {
     return getRegistrationStatus(tournament);
   }
@@ -146,23 +157,50 @@ export class MyTournamentsComponent {
     this.errorMessage.set(null);
 
     forkJoin({
-      tournaments: this.#userTournamentService.getAll(),
-      details: this.#tournamentService.getAll().pipe(
+      user: this.#authService.loadUser(),
+      teams: this.#teamService.getAll().pipe(
+        map(({ teams }) => teams),
+        catchError(() => of([])),
+      ),
+      current: this.#tournamentService.getAll({ actual: 'yes' }).pipe(
         map(({ tournament }) => tournament),
-        catchError(() => of<Tournament[]>([])),
+        catchError(() => of([])),
+      ),
+      past: this.#tournamentService.getAll({ actual: 'no' }).pipe(
+        map(({ tournament }) => tournament),
+        catchError(() => of([])),
       ),
       nominations: this.#nominationService.getAll().pipe(catchError(() => of(null))),
     })
       .pipe(
+        switchMap(({ user, teams, current, past }) => {
+          const allTournaments = [...current, ...past];
+          const registrations$ =
+            allTournaments.length ?
+              forkJoin(
+                allTournaments.map((tournament) =>
+                  this.#registrationService
+                    .listRegistrationTournament(tournament.id)
+                    .pipe(catchError(() => of(null))),
+                ),
+              )
+            : of([]);
+
+          return registrations$.pipe(
+            map((registrations) => ({ user, teams, registrations, allTournaments })),
+          );
+        }),
         take(1),
         finalize(() => this.isLoading.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe({
-        next: ({ details }) =>
-          this.#tournamentDetails.set(
-            Object.fromEntries(details.map((tournament) => [tournament.id, tournament])),
-          ),
+        next: ({ user, teams, registrations, allTournaments }) => {
+          const data = buildMyTournamentsData(allTournaments, registrations, user, teams);
+          this.tournaments.set(data.tournaments);
+          this.#tournamentDetails.set(data.details);
+          this.#participantCounts.set(data.counts);
+        },
         error: (error: unknown) =>
           this.errorMessage.set(getApiErrorMessage(error, MY_TOURNAMENTS_ERROR_FALLBACK)),
       });

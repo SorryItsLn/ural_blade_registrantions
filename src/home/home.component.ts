@@ -6,7 +6,7 @@ import type { LucideIconData } from 'lucide-angular';
 import { ArrowRight, ClipboardCheck, Search, UserPlus, UsersRound } from 'lucide-angular';
 import { catchError, map, of } from 'rxjs';
 
-import { AuthService, TournamentApiService, UserApiService } from '@ural-sword/modules';
+import { AuthService, TournamentApiService } from '@ural-sword/modules';
 import { UiButtonComponent, UiIconComponent } from '@ural-sword/shared-ui';
 
 import { buildAvatarUrl } from '../app/media-url';
@@ -47,7 +47,6 @@ const UPCOMING_TOURNAMENTS_LIMIT = 3;
 export class HomeComponent {
   readonly #authService = inject(AuthService);
   readonly #tournamentService = inject(TournamentApiService);
-  readonly #userService = inject(UserApiService);
 
   readonly #tournaments = toSignal(
     this.#tournamentService.getAll({ actual: 'yes' }).pipe(
@@ -60,10 +59,6 @@ export class HomeComponent {
     ),
     { initialValue: undefined },
   );
-
-  constructor() {
-    this.#userService.getByKey('deeb7b59-8090-44f0-a972-64a9f9930e67').subscribe();
-  }
 
   protected readonly TOURNAMENTS_ROUTE = TOURNAMENTS_ROUTE;
   protected readonly APPLY_URL = `/${REGISTRATION_ROUTING_BASE}/${REGISTRATION_ROUTING_LINKS.APPLY}`;

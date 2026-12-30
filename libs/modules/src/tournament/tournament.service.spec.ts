@@ -36,4 +36,16 @@ describe('TournamentApiService', () => {
 
     expect(service.tournamentsEntities()).toEqual([]);
   });
+
+  it('should restore tournament id from the request key', () => {
+    service.getByKey('1').subscribe();
+
+    httpTesting
+      .expectOne('/api/tournament/?key=1')
+      .flush({ status: 'ok', tournament: { name: 'Ural Sword' } as Tournament });
+
+    expect(service.tournamentsEntities()).toEqual([
+      { name: 'Ural Sword', id: '1', nominations: [], teams: [], users: [] },
+    ]);
+  });
 });

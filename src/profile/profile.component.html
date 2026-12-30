@@ -44,7 +44,7 @@
         <lib-input label="Город" [field]="profileForm.city" />
       </div>
 
-      <lib-input label="Email" type="email" [field]="profileForm.username" />
+      <lib-input label="Email (не изменяется)" type="email" [field]="profileForm.username" />
 
       @if (errorMessage(); as message) {
         <p class="profile__error">{{ message }}</p>

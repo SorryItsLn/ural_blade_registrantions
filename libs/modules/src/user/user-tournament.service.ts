@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { patchState, signalStore, type } from '@ngrx/signals';
-import { entityConfig, setEntities, withEntities } from '@ngrx/signals/entities';
+import { entityConfig, removeAllEntities, setEntities, withEntities } from '@ngrx/signals/entities';
 import { Observable, tap } from 'rxjs';
 
 import { ApiGateway } from '@ural-sword/core';
@@ -29,5 +29,9 @@ export class UserTournamentApiService extends signalStore(
           patchState(this, setEntities(tournaments, userTournamentEntityConfig)),
         ),
       );
+  }
+
+  clear(): void {
+    patchState(this, removeAllEntities(userTournamentEntityConfig));
   }
 }

@@ -1,5 +1,5 @@
 <lib-modal size="sm" title="Новая номинация" (closed)="close()">
-  <form class="nomination-create-modal__form" (submit)="onSubmit($event)">
+  <form class="nomination-create-modal__form" novalidate (submit)="onSubmit($event)">
     <lib-select
       label="Название"
       placeholder="Выберите номинацию"

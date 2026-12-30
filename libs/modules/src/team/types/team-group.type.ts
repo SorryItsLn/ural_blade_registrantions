@@ -1,11 +1,10 @@
-import type { Nomination } from '../../nomination';
 import type { Tournament } from '../../tournament';
 
 export type TeamGroup = { title: string; teams: string[] };
 
 export type CreateTeamGroupsQuery = {
   tournament_id: Tournament['id'];
-  nomination: Nomination['id'];
+  nomination: string;
   n_groups: number;
   seed: number;
 };

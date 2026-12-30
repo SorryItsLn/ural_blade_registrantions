@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { email, form, maxLength, minLength, required } from '@angular/forms/signals';
+import { form, readonly, required } from '@angular/forms/signals';
 import { finalize, switchMap, take } from 'rxjs';
 
 import {
@@ -107,6 +107,8 @@ export class ProfileComponent {
   protected readonly photoError = signal<string | null>(null);
   protected readonly photoSuccess = signal<string | null>(null);
   protected readonly profileForm = form(this.#model, (path) => {
+    readonly(path.username, { when: () => true });
+
     required(path.name, { message: 'Укажите имя' });
     required(path.surname, { message: 'Укажите фамилию' });
     required(path.date_birth, { message: 'Укажите дату рождения' });
@@ -114,10 +116,6 @@ export class ProfileComponent {
     required(path.gender, { message: 'Укажите пол' });
     required(path.club, { message: 'Укажите клуб' });
     required(path.city, { message: 'Укажите город' });
-    required(path.username, { message: 'Укажите email' });
-    minLength(path.username, 3, { message: 'Минимум 3 символа' });
-    maxLength(path.username, 50, { message: 'Максимум 50 символов' });
-    email(path.username, { message: 'Некорректный email', when: ({ value }) => !!value() });
   });
 
   constructor() {
@@ -168,7 +166,6 @@ export class ProfileComponent {
       gender: model.gender,
       club: model.club.trim(),
       city: model.city.trim(),
-      username: model.username.trim(),
     };
 
     this.isSaving.set(true);

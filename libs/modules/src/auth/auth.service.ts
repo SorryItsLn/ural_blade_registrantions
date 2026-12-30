@@ -4,9 +4,9 @@ import { Observable, of, take, tap } from 'rxjs';
 
 import { ApiGateway, CookieService, LocalStorageService } from '@ural-sword/core';
 
-import { UserApiService } from '../user';
+import { UserApiService, UserTournamentApiService } from '../user';
 import type { User } from '../user/types';
-import { AUTH_ADMIN_EMAIL, AUTH_TOKEN_COOKIE_MAX_AGE, AUTH_TOKEN_KEY } from './consts';
+import { AUTH_TOKEN_COOKIE_MAX_AGE, AUTH_TOKEN_KEY } from './consts';
 import { LoginRequest, LoginResponse } from './types';
 
 @Service()
@@ -15,6 +15,7 @@ export class AuthService {
   readonly #cookieService = inject(CookieService);
   readonly #localStorageService = inject(LocalStorageService);
   readonly #userService = inject(UserApiService);
+  readonly #userTournamentService = inject(UserTournamentApiService);
   readonly #baseUrl = 'auth';
 
   readonly #token = signal<string | null>(this.#cookieService.get(AUTH_TOKEN_KEY));
@@ -22,7 +23,7 @@ export class AuthService {
   readonly token = this.#token.asReadonly();
   readonly isAuth = computed<boolean>(() => !!this.#token());
   readonly isAdmin = computed<boolean>(
-    () => this.isAuth() && this.#userService.userMe()?.username.toLowerCase() === AUTH_ADMIN_EMAIL,
+    () => this.isAuth() && this.#userService.userMe()?.marshal === true,
   );
 
   constructor() {
@@ -59,6 +60,7 @@ export class AuthService {
     this.#localStorageService.remove(AUTH_TOKEN_KEY);
     this.#token.set(null);
     this.#userService.clearMe();
+    this.#userTournamentService.clear();
   }
 
   #setToken(token: string): void {

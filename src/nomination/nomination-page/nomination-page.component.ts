@@ -9,12 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, take } from 'rxjs';
 
-import {
-  Nomination,
-  NominationApiService,
-  getApiErrorMessage,
-  getNominationLabel,
-} from '@ural-sword/modules';
+import { NominationApiService, getApiErrorMessage } from '@ural-sword/modules';
 import { UiButtonComponent, UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { GENDER_LABELS } from '../../registration/consts';
@@ -67,10 +62,6 @@ export class NominationPageComponent {
     this.isCreateOpen.set(false);
     this.successMessage.set('Номинация создана');
     this.#loadNominations();
-  }
-
-  protected formatNomination(nomination: Nomination): string {
-    return getNominationLabel(nomination);
   }
 
   #loadNominations(): void {

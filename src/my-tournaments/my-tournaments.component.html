@@ -1,6 +1,14 @@
 <section class="my-tournaments">
-  <h1 class="my-tournaments__title">Мои турниры</h1>
-  <p class="my-tournaments__hint">Турниры, на которые вы зарегистрированы.</p>
+  <div class="my-tournaments__header">
+    <div>
+      <h1 class="my-tournaments__title">Мои турниры</h1>
+      <p class="my-tournaments__hint">Турниры, на которые вы зарегистрированы.</p>
+    </div>
+
+    <lib-button class="my-tournaments__all" variant="secondary" [link]="TOURNAMENTS_URL">
+      Все турниры
+    </lib-button>
+  </div>
 
   @if (isLoading()) {
     <lib-loader />
@@ -9,19 +17,138 @@
   } @else if (tournaments().length) {
     <div class="my-tournaments__list">
       @for (tournament of tournaments(); track tournament.tournament_id) {
-        <a class="my-tournaments__card" [routerLink]="[APPLY_URL, tournament.tournament_id]">
-          <h2 class="my-tournaments__name">{{ tournament.tournament }}</h2>
+        @let details = getTournamentDetails(tournament.tournament_id);
+        @let status = details ? getStatus(details) : null;
+        @let singleNominations = getSingleNominations(tournament.nominations);
+        @let massNominations = getMassNominations(tournament.nominations);
 
-          @if (tournament.nominations.length) {
-            <div class="my-tournaments__nominations">
-              @for (nomination of tournament.nominations; track nomination.nomination_id) {
-                <span class="my-tournaments__nomination">{{ formatNomination(nomination) }}</span>
+        <article class="my-tournaments__card">
+          <a
+            class="my-tournaments__card-link"
+            [attr.aria-label]="'Открыть турнир ' + (details?.name ?? tournament.tournament)"
+            [routerLink]="[APPLY_URL, tournament.tournament_id]"
+          ></a>
+
+          <div class="my-tournaments__head">
+            <lib-avatar
+              size="lg"
+              [alt]="details?.name ?? tournament.tournament"
+              [name]="details?.name ?? tournament.tournament"
+              [src]="getTournamentAvatar(details?.avatar_photo ?? null)"
+            />
+
+            <div class="my-tournaments__info">
+              <div class="my-tournaments__title-row">
+                <h2 class="my-tournaments__name">
+                  {{ details?.name ?? tournament.tournament }}
+                </h2>
+
+                @if (status; as value) {
+                  <span
+                    class="my-tournaments__status"
+                    [class.my-tournaments__status_closed]="value === 'closed'"
+                    [class.my-tournaments__status_open]="value === 'open'"
+                    [class.my-tournaments__status_upcoming]="value === 'upcoming'"
+                  >
+                    {{ REGISTRATION_STATUS_LABELS[value] }}
+                  </span>
+                }
+              </div>
+
+              @if (details; as info) {
+                <div class="my-tournaments__badges">
+                  <lib-badge tone="sage">
+                    <lib-icon aria-hidden="true" [icon]="MAP_PIN_ICON" [size]="14" />
+                    {{ info.city }}
+                  </lib-badge>
+                  <lib-badge tone="amber">
+                    <lib-icon aria-hidden="true" [icon]="CALENDAR_ICON" [size]="14" />
+                    {{ info.date_start | date: 'd MMMM' }} —
+                    {{ info.date_finish | date: 'd MMMM y' }}
+                  </lib-badge>
+                  <lib-badge tone="plum">
+                    <lib-icon aria-hidden="true" [icon]="CLOCK_ICON" [size]="14" />
+                    Регистрация до {{ info.date_finish_registration | date: 'd MMMM' }}
+                  </lib-badge>
+                </div>
               }
             </div>
-          } @else {
-            <p class="my-tournaments__hint">Номинации не указаны.</p>
+          </div>
+
+          @if (details; as info) {
+            @if (info.description) {
+              <lib-linkified-text class="my-tournaments__description" [text]="info.description" />
+            }
+
+            <dl class="my-tournaments__details">
+              <div class="my-tournaments__detail">
+                <dt>Дата и время</dt>
+                <dd>
+                  {{ info.date_start | date: 'd MMMM y' }} —
+                  {{ info.date_finish | date: 'd MMMM y' }}, {{ formatTime(info.time_start) }}–{{
+                    formatTime(info.time_finish)
+                  }}
+                </dd>
+              </div>
+
+              <div class="my-tournaments__detail">
+                <dt>Регистрация</dt>
+                <dd>
+                  {{ info.date_start_registration | date: 'd MMMM' }} —
+                  {{ info.date_finish_registration | date: 'd MMMM y' }}
+                </dd>
+              </div>
+
+              @if (info.contact_administrator) {
+                <div class="my-tournaments__detail">
+                  <dt>Контакт организатора</dt>
+                  <dd>{{ info.contact_administrator }}</dd>
+                </div>
+              }
+
+              <div class="my-tournaments__detail">
+                <dt>Участники</dt>
+                <dd>{{ info.users.length }} участников · {{ info.teams.length }} команд</dd>
+              </div>
+            </dl>
           }
-        </a>
+
+          <div class="my-tournaments__nominations-block">
+            <span class="my-tournaments__section-label">Ваши номинации</span>
+
+            @if (singleNominations.length) {
+              <div class="my-tournaments__nomination-group">
+                <span class="my-tournaments__group-label">Одиночные номинации</span>
+                <div class="my-tournaments__nominations">
+                  @for (nomination of singleNominations; track nomination.nomination_id) {
+                    <span class="my-tournaments__nomination">{{
+                      formatNomination(nomination)
+                    }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (massNominations.length) {
+              <div class="my-tournaments__nomination-group">
+                <span class="my-tournaments__group-label">Массовые номинации</span>
+                <div class="my-tournaments__nominations">
+                  @for (nomination of massNominations; track nomination.nomination_id) {
+                    <span class="my-tournaments__nomination">{{
+                      formatNomination(nomination)
+                    }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (!tournament.nominations.length) {
+              <p class="my-tournaments__hint">Номинации не указаны.</p>
+            }
+          </div>
+
+          <span class="my-tournaments__open">Открыть турнир →</span>
+        </article>
       }
     </div>
   } @else {

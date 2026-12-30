@@ -82,12 +82,25 @@
     gap: 10px;
   }
 
+  &__card-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
   &__card-title {
     margin: 0;
     font-weight: 700;
     font-size: 18px;
     line-height: 1.2;
     font-family: var(--font-display);
+  }
+
+  &__prefix {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.2;
   }
 
   &__badge {

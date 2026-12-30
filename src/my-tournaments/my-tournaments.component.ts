@@ -1,68 +1,138 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, finalize, of, take } from 'rxjs';
+import { CalendarDays, Clock, MapPin } from 'lucide-angular';
+import { catchError, finalize, forkJoin, map, of, take } from 'rxjs';
 
 import {
+  Nomination,
   NominationApiService,
+  Tournament,
+  TournamentApiService,
   UserTournamentApiService,
   UserTournamentNomination,
   getApiErrorMessage,
   getNominationLabel,
 } from '@ural-sword/modules';
-import { UiLoaderComponent } from '@ural-sword/shared-ui';
+import {
+  UiAvatarComponent,
+  UiBadgeComponent,
+  UiButtonComponent,
+  UiIconComponent,
+  UiLinkifiedTextComponent,
+  UiLoaderComponent,
+} from '@ural-sword/shared-ui';
 
-import { REGISTRATION_ROUTING_BASE, REGISTRATION_ROUTING_LINKS } from '../registration/consts';
+import { buildAvatarUrl } from '../app/media-url';
+import { TOURNAMENTS_ROUTE } from '../layout/consts';
+import {
+  REGISTRATION_ROUTING_BASE,
+  REGISTRATION_ROUTING_LINKS,
+  REGISTRATION_STATUS_LABELS,
+} from '../registration/consts';
+import { RegistrationStatus, getRegistrationStatus } from '../registration/utils';
 import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
 
 @Component({
   selector: 'app-my-tournaments',
-  imports: [RouterLink, UiLoaderComponent],
+  imports: [
+    DatePipe,
+    RouterLink,
+    UiAvatarComponent,
+    UiBadgeComponent,
+    UiButtonComponent,
+    UiIconComponent,
+    UiLinkifiedTextComponent,
+    UiLoaderComponent,
+  ],
   templateUrl: './my-tournaments.component.html',
   styleUrl: './my-tournaments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyTournamentsComponent {
   readonly #userTournamentService = inject(UserTournamentApiService);
+  readonly #tournamentService = inject(TournamentApiService);
   readonly #nominationService = inject(NominationApiService);
   readonly #destroyRef = inject(DestroyRef);
+  readonly #tournamentDetails = signal<Record<string, Tournament>>({});
 
   protected readonly tournaments = this.#userTournamentService.userTournamentsEntities;
+  protected readonly TOURNAMENTS_URL = TOURNAMENTS_ROUTE;
   protected readonly APPLY_URL = `/${REGISTRATION_ROUTING_BASE}/${REGISTRATION_ROUTING_LINKS.APPLY}`;
+  protected readonly REGISTRATION_STATUS_LABELS = REGISTRATION_STATUS_LABELS;
+  protected readonly MAP_PIN_ICON = MapPin;
+  protected readonly CALENDAR_ICON = CalendarDays;
+  protected readonly CLOCK_ICON = Clock;
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
     this.#load();
-    this.#nominationService
-      .getAll()
-      .pipe(
-        catchError(() => of(null)),
-        takeUntilDestroyed(this.#destroyRef),
-      )
-      .subscribe();
   }
 
   protected formatNomination(nomination: UserTournamentNomination): string {
-    const fullNomination = this.#nominationService
-      .nominationsEntities()
-      .find((item) => item.id === nomination.nomination_id);
+    return getNominationLabel(this.#findNomination(nomination) ?? nomination);
+  }
 
-    return getNominationLabel(fullNomination ?? nomination);
+  protected getSingleNominations(
+    nominations: UserTournamentNomination[],
+  ): UserTournamentNomination[] {
+    return nominations.filter((nomination) => this.#findNomination(nomination)?.mass !== true);
+  }
+
+  protected getMassNominations(
+    nominations: UserTournamentNomination[],
+  ): UserTournamentNomination[] {
+    return nominations.filter((nomination) => this.#findNomination(nomination)?.mass === true);
+  }
+
+  protected getTournamentDetails(id: string): Tournament | null {
+    return this.#tournamentDetails()[id] ?? null;
+  }
+
+  protected getStatus(tournament: Tournament): RegistrationStatus {
+    return getRegistrationStatus(tournament);
+  }
+
+  protected getTournamentAvatar(photo: string | null): string | null {
+    return buildAvatarUrl(photo);
+  }
+
+  protected formatTime(value: string): string {
+    return value.slice(0, 5);
+  }
+
+  #findNomination(nomination: UserTournamentNomination): Nomination | null {
+    return (
+      this.#nominationService
+        .nominationsEntities()
+        .find((item) => item.id === nomination.nomination_id) ?? null
+    );
   }
 
   #load(): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.#userTournamentService
-      .getAll()
+    forkJoin({
+      tournaments: this.#userTournamentService.getAll(),
+      details: this.#tournamentService.getAll().pipe(
+        map(({ tournament }) => tournament),
+        catchError(() => of<Tournament[]>([])),
+      ),
+      nominations: this.#nominationService.getAll().pipe(catchError(() => of(null))),
+    })
       .pipe(
         take(1),
         finalize(() => this.isLoading.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe({
+        next: ({ details }) =>
+          this.#tournamentDetails.set(
+            Object.fromEntries(details.map((tournament) => [tournament.id, tournament])),
+          ),
         error: (error: unknown) =>
           this.errorMessage.set(getApiErrorMessage(error, MY_TOURNAMENTS_ERROR_FALLBACK)),
       });

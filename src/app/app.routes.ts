@@ -27,6 +27,7 @@ export const appRoutes: Routes = [
   },
   {
     path: MY_TOURNAMENTS_BASE,
+    data: { fullWidth: true },
     canActivate: [authRedirectGuard],
     loadComponent: async () => (await import('../my-tournaments')).MyTournamentsComponent,
   },

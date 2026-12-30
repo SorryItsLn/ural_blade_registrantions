@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { applyEach, form, minLength, required } from '@angular/forms/signals';
-import { finalize, switchMap, take } from 'rxjs';
+import { Observable, catchError, finalize, map, of, switchMap, take } from 'rxjs';
 
 import {
   CreateTeamRequest,
@@ -172,6 +172,16 @@ export class TeamFormModalComponent {
     });
   });
 
+  constructor() {
+    this.#destroyRef.onDestroy(() => {
+      const preview = this.#selectedPhotoPreview();
+
+      if (preview?.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    });
+  }
+
   protected close(): void {
     if (this.isSubmitting() || this.isUploadingPhoto()) {
       return;
@@ -190,12 +200,6 @@ export class TeamFormModalComponent {
     this.#selectedPhotoPreview.set(URL.createObjectURL(file));
     this.#photoFile.set(file);
     this.errorMessage.set(null);
-
-    const team = this.team();
-
-    if (team) {
-      this.#uploadPhoto(team.id, file);
-    }
   }
 
   protected onTeamChange(): void {
@@ -234,21 +238,33 @@ export class TeamFormModalComponent {
     }));
   }
 
-  #uploadPhoto(teamId: string, file: File): void {
-    this.isUploadingPhoto.set(true);
+  #saveTeam(
+    teamId: Team['id'],
+    request: CreateTeamRequest,
+    photo: File | null,
+  ): Observable<boolean> {
+    return this.#teamService.update(teamId, request).pipe(
+      switchMap(() => {
+        if (!photo) {
+          return of(true);
+        }
 
-    this.#teamService
-      .uploadPhoto(teamId, file)
-      .pipe(
-        switchMap(() => this.#teamService.getByKey(teamId)),
-        take(1),
-        finalize(() => this.isUploadingPhoto.set(false)),
-        takeUntilDestroyed(this.#destroyRef),
-      )
-      .subscribe({
-        error: (error: unknown) =>
-          this.errorMessage.set(getApiErrorMessage(error, TEAM_PHOTO_ERROR_FALLBACK)),
-      });
+        this.isUploadingPhoto.set(true);
+
+        return this.#teamService.uploadPhoto(teamId, photo).pipe(
+          map(() => true),
+          catchError((error: unknown) => {
+            this.errorMessage.set(getApiErrorMessage(error, TEAM_PHOTO_ERROR_FALLBACK));
+            return of(false);
+          }),
+          finalize(() => this.isUploadingPhoto.set(false)),
+        );
+      }),
+      catchError((error: unknown) => {
+        this.errorMessage.set(getApiErrorMessage(error, TEAM_UPDATE_ERROR_FALLBACK));
+        return of(false);
+      }),
+    );
   }
 
   protected onSubmit(event: Event): void {
@@ -272,7 +288,7 @@ export class TeamFormModalComponent {
       return;
     }
 
-    if (this.captainsCount() > 1) {
+    if (this.captainsCount() !== 1) {
       this.errorMessage.set(this.CAPTAIN_ERROR);
       return;
     }
@@ -305,26 +321,37 @@ export class TeamFormModalComponent {
     this.errorMessage.set(null);
 
     const photo = this.#photoFile();
-    const request$ =
-      team ? this.#teamService.update(team.id, request)
-      : photo ? this.#teamService.createWithPhoto(request, photo)
-      : this.#teamService.create(request);
+    const save$: Observable<boolean> =
+      team ?
+        this.#saveTeam(team.id, request, photo)
+      : (photo ?
+          this.#teamService.createWithPhoto(request, photo)
+        : this.#teamService.create(request)
+        ).pipe(
+          map(() => true),
+          catchError((error: unknown) => {
+            this.errorMessage.set(getApiErrorMessage(error, MY_TEAMS_CREATE_ERROR_FALLBACK));
+            return of(false);
+          }),
+        );
 
-    request$
+    save$
       .pipe(
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
-      .subscribe({
-        next: () => (isEdit ? this.updated.emit() : this.created.emit()),
-        error: (error: unknown) =>
-          this.errorMessage.set(
-            getApiErrorMessage(
-              error,
-              isEdit ? TEAM_UPDATE_ERROR_FALLBACK : MY_TEAMS_CREATE_ERROR_FALLBACK,
-            ),
-          ),
+      .subscribe((saved) => {
+        if (!saved) {
+          return;
+        }
+
+        if (isEdit) {
+          this.updated.emit();
+          return;
+        }
+
+        this.created.emit();
       });
   }
 }

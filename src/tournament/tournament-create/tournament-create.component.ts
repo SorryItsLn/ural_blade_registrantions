@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, minLength, required, validate } from '@angular/forms/signals';
 import { Observable, catchError, combineLatest, finalize, of, switchMap, take } from 'rxjs';
@@ -72,9 +65,7 @@ export class TournamentCreateComponent {
 
   protected readonly HOME_ROUTE = HOME_ROUTE;
   protected readonly GENDER_LABELS = GENDER_LABELS;
-  protected readonly nominations = computed(() =>
-    this.#nominationService.nominationsEntities().filter((nomination) => nomination.prefix),
-  );
+  protected readonly nominations = this.#nominationService.nominationsEntities;
   protected readonly isSubmitting = signal(false);
   protected readonly isUploadingPhoto = signal(false);
   protected readonly photoPreview = signal<string | null>(null);

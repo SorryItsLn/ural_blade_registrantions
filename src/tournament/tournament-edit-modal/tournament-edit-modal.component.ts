@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, minLength, required, validate } from '@angular/forms/signals';
-import { catchError, finalize, of, take } from 'rxjs';
+import { Observable, catchError, finalize, map, of, switchMap, take } from 'rxjs';
 
 import {
   Nomination,
@@ -102,15 +102,14 @@ export class TournamentEditModalComponent implements OnInit {
   readonly #details = signal<Tournament | null>(null);
   readonly #currentTournament = computed(() => this.#details() ?? this.tournament());
   readonly #model = linkedSignal<TournamentEditModel>(() => toEditModel(this.#currentTournament()));
+  readonly #photoFile = signal<File | null>(null);
   readonly #selectedPhotoPreview = signal<string | null>(null);
   readonly #selectedNominationIds = linkedSignal<string[]>(() =>
     this.#currentTournament().nominations.map((nomination) => nomination.id),
   );
 
   protected readonly GENDER_LABELS = GENDER_LABELS;
-  protected readonly nominations = computed(() =>
-    this.#nominationService.nominationsEntities().filter((nomination) => nomination.prefix),
-  );
+  protected readonly nominations = this.#nominationService.nominationsEntities;
   protected readonly inTournamentIds = computed(
     () => new Set(this.#currentTournament().nominations.map((nomination) => nomination.id)),
   );
@@ -180,6 +179,14 @@ export class TournamentEditModalComponent implements OnInit {
   });
 
   constructor() {
+    this.#destroyRef.onDestroy(() => {
+      const preview = this.#selectedPhotoPreview();
+
+      if (preview?.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    });
+
     this.#nominationService
       .getAll()
       .pipe(
@@ -227,21 +234,8 @@ export class TournamentEditModalComponent implements OnInit {
     }
 
     this.#selectedPhotoPreview.set(URL.createObjectURL(file));
+    this.#photoFile.set(file);
     this.errorMessage.set(null);
-
-    this.isUploadingPhoto.set(true);
-
-    this.#tournamentService
-      .uploadPhoto(this.#currentTournament().id, file)
-      .pipe(
-        take(1),
-        finalize(() => this.isUploadingPhoto.set(false)),
-        takeUntilDestroyed(this.#destroyRef),
-      )
-      .subscribe({
-        error: (error: unknown) =>
-          this.errorMessage.set(getApiErrorMessage(error, TOURNAMENT_PHOTO_ERROR_FALLBACK)),
-      });
   }
 
   protected isInTournament(id: string): boolean {
@@ -301,17 +295,45 @@ export class TournamentEditModalComponent implements OnInit {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.#tournamentService
-      .update(tournament.id, request)
+    this.#saveTournament(tournament.id, request, this.#photoFile())
       .pipe(
         take(1),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.#destroyRef),
       )
-      .subscribe({
-        next: () => this.updated.emit(),
-        error: (error: unknown) =>
-          this.errorMessage.set(getApiErrorMessage(error, TOURNAMENT_UPDATE_ERROR_FALLBACK)),
+      .subscribe((saved) => {
+        if (saved) {
+          this.updated.emit();
+        }
       });
+  }
+
+  #saveTournament(
+    tournamentId: Tournament['id'],
+    request: UpdateTournamentRequest,
+    photo: File | null,
+  ): Observable<boolean> {
+    return this.#tournamentService.update(tournamentId, request).pipe(
+      switchMap(() => {
+        if (!photo) {
+          return of(true);
+        }
+
+        this.isUploadingPhoto.set(true);
+
+        return this.#tournamentService.uploadPhoto(tournamentId, photo).pipe(
+          map(() => true),
+          catchError((error: unknown) => {
+            this.errorMessage.set(getApiErrorMessage(error, TOURNAMENT_PHOTO_ERROR_FALLBACK));
+            return of(false);
+          }),
+          finalize(() => this.isUploadingPhoto.set(false)),
+        );
+      }),
+      catchError((error: unknown) => {
+        this.errorMessage.set(getApiErrorMessage(error, TOURNAMENT_UPDATE_ERROR_FALLBACK));
+        return of(false);
+      }),
+    );
   }
 }

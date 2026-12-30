@@ -46,7 +46,7 @@
         <p class="team-form-modal__error">{{ message }}</p>
       }
 
-      @if (captainsCount() > 1) {
+      @if (captainsCount() !== 1) {
         <p class="team-form-modal__error">{{ CAPTAIN_ERROR }}</p>
       }
 

@@ -218,7 +218,7 @@ export class TeamCreateComponent {
       return;
     }
 
-    if (this.captainsCount() > 1) {
+    if (this.captainsCount() !== 1) {
       this.errorMessage.set(this.CAPTAIN_ERROR);
       return;
     }

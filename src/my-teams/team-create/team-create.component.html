@@ -48,7 +48,7 @@
         <p class="team-create__error">{{ message }}</p>
       }
 
-      @if (captainsCount() > 1) {
+      @if (captainsCount() !== 1) {
         <p class="team-create__error">{{ CAPTAIN_ERROR }}</p>
       }
 

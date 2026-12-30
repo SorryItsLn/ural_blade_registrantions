@@ -7,7 +7,7 @@ export const TEAM_NOMINATION_OPTIONS = TEAM_NOMINATION_TYPES.map((value) => ({
   value,
   label: value,
 }));
-export const TEAM_CAPTAIN_ERROR = 'В команде может быть только один капитан.';
+export const TEAM_CAPTAIN_ERROR = 'В команде должен быть ровно один капитан.';
 export const TEAM_UPDATE_ERROR_FALLBACK = 'Не удалось сохранить команду.';
 export const TEAM_FIGHTERS_LIMITS: Record<string, { min: number; max: number }> = {
   '3 на 3': { min: 3, max: 5 },

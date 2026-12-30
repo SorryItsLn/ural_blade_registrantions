@@ -13,6 +13,12 @@
 
       <lib-input label="Название" [field]="teamForm.name" />
 
+      <div class="team-form-modal__row">
+        <lib-input label="Город" [field]="teamForm.city" />
+
+        <lib-input label="Клуб" [field]="teamForm.club" />
+      </div>
+
       <lib-radio-group
         legend="Пол"
         [field]="teamForm.gender"

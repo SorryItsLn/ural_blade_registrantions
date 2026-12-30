@@ -1,0 +1,77 @@
+@use 'breakpoints' as bp;
+@use 'typography';
+
+.team-groups-modal {
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__hint {
+    @include typography.text_muted;
+
+    margin: 0;
+    font-size: 14px;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--error);
+    font-size: 14px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__group {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+  }
+
+  &__group-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding-left: 20px;
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  &__team {
+    overflow-wrap: anywhere;
+  }
+
+  @include bp.mobile {
+    &__row {
+      grid-template-columns: 1fr;
+    }
+
+    &__groups {
+      grid-template-columns: 1fr;
+    }
+  }
+}

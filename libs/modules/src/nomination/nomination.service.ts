@@ -72,5 +72,5 @@ export class NominationApiService extends signalStore(
 }
 
 function normalizeNomination(nomination: Nomination): Nomination {
-  return { ...nomination, mass: nomination.mass ?? null };
+  return { ...nomination, prefix: nomination.prefix ?? null, mass: nomination.mass ?? null };
 }

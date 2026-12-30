@@ -17,6 +17,7 @@ import {
   CreateTeamRequest,
   Fighter,
   Gender,
+  NominationType,
   Support,
   Team,
   TeamApiService,
@@ -47,7 +48,9 @@ import { getFightersCountError } from '../utils';
 type TeamFormModel = {
   name: string;
   gender: Gender;
-  nomination_type: string;
+  city: string;
+  club: string;
+  nomination_type: NominationType;
   fighters: Fighter[];
   supports: Support[];
 };
@@ -71,6 +74,8 @@ const createEmptySupport = (): Support => ({
 const createEmptyTeam = (): TeamFormModel => ({
   name: '',
   gender: 'male',
+  city: '',
+  club: '',
   nomination_type: TEAM_NOMINATION_TYPES[1],
   fighters: [createEmptyFighter(true)],
   supports: [],
@@ -81,6 +86,8 @@ const toFormModel = (team?: Team): TeamFormModel =>
     {
       name: team.name,
       gender: team.gender,
+      city: team.city ?? '',
+      club: team.club ?? '',
       nomination_type: team.nomination_type,
       fighters: (team.fighters ?? []).map((fighter) => ({ ...fighter })),
       supports: (team.supports ?? []).map((support) => ({ ...support })),
@@ -145,6 +152,8 @@ export class TeamFormModalComponent {
     required(path.name, { message: 'Укажите название команды' });
     minLength(path.name, 3, { message: 'Минимум 3 символа' });
     required(path.gender, { message: 'Укажите пол' });
+    required(path.city, { message: 'Укажите город' });
+    required(path.club, { message: 'Укажите клуб' });
     required(path.nomination_type, { message: 'Выберите тип команды' });
 
     applyEach(path.fighters, (fighter) => {
@@ -274,6 +283,8 @@ export class TeamFormModalComponent {
     const request: CreateTeamRequest = {
       name: model.name.trim(),
       gender: model.gender,
+      city: model.city.trim(),
+      club: model.club.trim(),
       nomination_type: model.nomination_type,
       fighters: model.fighters.map((fighter) => ({
         ...fighter,

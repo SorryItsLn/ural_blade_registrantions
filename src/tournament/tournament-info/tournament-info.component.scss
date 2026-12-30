@@ -45,6 +45,13 @@
     font-family: var(--font-display);
   }
 
+  &__nomination-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
   &__nomination-title {
     margin: 0;
     font-weight: 700;

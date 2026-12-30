@@ -14,6 +14,13 @@ export class ApiGateway {
     return this.#httpClient.get<T>(buildUrl(path), transformOptions(options));
   }
 
+  getBlob(path: string, options?: RequestOptions): Observable<Blob> {
+    return this.#httpClient.get(buildUrl(path), {
+      ...transformOptions(options),
+      responseType: 'blob',
+    });
+  }
+
   post<T>(path: string, body: RequestBody = {}, options?: RequestOptions): Observable<T> {
     return this.#httpClient.post<T>(buildUrl(path), body, transformOptions(options));
   }

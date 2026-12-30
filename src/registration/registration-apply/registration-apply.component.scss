@@ -197,6 +197,8 @@
   &__nomination {
     @extend %registration-nomination;
 
+    flex-wrap: wrap;
+
     input {
       flex-shrink: 0;
       accent-color: var(--primary);
@@ -217,6 +219,10 @@
       background-color: var(--success-light);
       cursor: default;
     }
+
+    &:has(input:disabled) {
+      cursor: default;
+    }
   }
 
   &__registered {
@@ -226,6 +232,13 @@
     font-weight: 600;
     font-size: 13px;
     white-space: nowrap;
+  }
+
+  &__unavailable {
+    flex-basis: 100%;
+    padding-left: 21px;
+    color: var(--text-muted);
+    font-size: 13px;
   }
 
   &__nomination-name {

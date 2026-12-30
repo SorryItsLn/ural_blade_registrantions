@@ -15,7 +15,7 @@
           @if (tournament.nominations.length) {
             <div class="my-tournaments__nominations">
               @for (nomination of tournament.nominations; track nomination.nomination_id) {
-                <span class="my-tournaments__nomination">{{ nomination.name }}</span>
+                <span class="my-tournaments__nomination">{{ formatNomination(nomination) }}</span>
               }
             </div>
           } @else {

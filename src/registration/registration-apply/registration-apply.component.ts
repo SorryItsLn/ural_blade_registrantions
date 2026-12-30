@@ -15,12 +15,15 @@ import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 
 import {
   AuthService,
+  Nomination,
   NominationApiService,
   RegistrationApiService,
   TeamApiService,
   TournamentApiService,
   getApiErrorMessage,
+  getNominationLabel,
 } from '@ural-sword/modules';
+import type { Team } from '@ural-sword/modules';
 import {
   UiAvatarComponent,
   UiBadgeComponent,
@@ -102,7 +105,7 @@ export class RegistrationApplyComponent {
     ),
   );
 
-  readonly #selectedNominationNames = signal<string[]>([]);
+  readonly #selectedNominationIds = signal<string[]>([]);
 
   protected readonly isAuth = this.#authService.isAuth;
   protected readonly TOURNAMENTS_URL = `/${REGISTRATION_ROUTING_BASE}`;
@@ -127,6 +130,9 @@ export class RegistrationApplyComponent {
   });
   protected readonly teamOptions = computed(() =>
     this.captainTeams().map((team) => ({ value: team.id, label: team.name })),
+  );
+  protected readonly selectedTeam = computed(
+    () => this.captainTeams().find((team) => team.id === this.selectedTeamId()) ?? null,
   );
   protected readonly registeredNominationIds = computed(() => {
     const data = this.#registrationData();
@@ -202,24 +208,71 @@ export class RegistrationApplyComponent {
   }
 
   protected isNominationSelected(id: string): boolean {
-    return this.#selectedNominationNames().includes(id);
+    return this.#selectedNominationIds().includes(id);
   }
 
   protected isNominationRegistered(id: string): boolean {
     return this.registeredNominationIds().has(id);
   }
 
-  protected toggleNomination(id: string): void {
-    const selected = this.#selectedNominationNames();
+  protected canSelectNomination(nomination: Nomination): boolean {
+    const user = this.user();
 
-    this.#selectedNominationNames.set(
-      selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
-    );
+    if (!user) {
+      return false;
+    }
+
+    if (!nomination.mass) {
+      return nomination.gender === user.gender;
+    }
+
+    const team = this.selectedTeam();
+
+    return !!team && team.gender === nomination.gender && team.nomination_type === nomination.name;
+  }
+
+  protected getNominationUnavailableReason(nomination: Nomination): string | null {
+    if (this.canSelectNomination(nomination)) {
+      return null;
+    }
+
+    if (nomination.mass) {
+      return this.selectedTeam() ? 'Не подходит команде' : 'Сначала выберите команду';
+    }
+
+    return 'Не подходит по полу';
+  }
+
+  protected formatNomination(nomination: Nomination): string {
+    const fullNomination = this.#nominationService
+      .nominationsEntities()
+      .find((item) => item.id === nomination.id);
+
+    return getNominationLabel(fullNomination ?? nomination);
+  }
+
+  protected toggleNomination(id: string): void {
+    const selected = this.#selectedNominationIds();
+
+    if (selected.includes(id)) {
+      this.#selectedNominationIds.set(selected.filter((item) => item !== id));
+      this.errorMessage.set(null);
+      return;
+    }
+
+    const nomination = this.nominations().find((item) => item.id === id);
+
+    if (!nomination || !this.canSelectNomination(nomination)) {
+      return;
+    }
+
+    this.#selectedNominationIds.set([...selected, id]);
     this.errorMessage.set(null);
   }
 
   protected onTeamSelected(teamId: string): void {
     this.selectedTeamId.set(teamId);
+    this.#pruneMassNominations(this.selectedTeam());
     this.errorMessage.set(null);
   }
 
@@ -267,7 +320,7 @@ export class RegistrationApplyComponent {
         const createdTeam = this.captainTeams().find((team) => !existingIds.has(team.id));
 
         if (createdTeam) {
-          this.selectedTeamId.set(createdTeam.id);
+          this.onTeamSelected(createdTeam.id);
         }
       });
   }
@@ -282,13 +335,13 @@ export class RegistrationApplyComponent {
       return;
     }
 
-    const nominationNames = this.#selectedNominationNames();
+    const nominationIds = this.#selectedNominationIds();
     const registeredNominationIds = this.registeredNominationIds();
     const selectedNominations = this.#nominationService
       .nominationsEntities()
       .filter(
         (nomination) =>
-          nominationNames.includes(nomination.name) && !registeredNominationIds.has(nomination.id),
+          nominationIds.includes(nomination.id) && !registeredNominationIds.has(nomination.id),
       );
     const individualNominations = selectedNominations.filter((nomination) => !nomination.mass);
     const massNominations = selectedNominations.filter((nomination) => nomination.mass === true);
@@ -301,6 +354,11 @@ export class RegistrationApplyComponent {
 
     if (massNominations.length && !teamId) {
       this.errorMessage.set('Для массовых номинаций выберите команду');
+      return;
+    }
+
+    if (selectedNominations.some((nomination) => !this.canSelectNomination(nomination))) {
+      this.errorMessage.set('Выбранные номинации не подходят по полу или команде');
       return;
     }
 
@@ -336,5 +394,22 @@ export class RegistrationApplyComponent {
         error: (error: unknown) =>
           this.errorMessage.set(getApiErrorMessage(error, REGISTRATION_ERROR_FALLBACK)),
       });
+  }
+
+  #pruneMassNominations(team: Team | null): void {
+    const selected = new Set(this.#selectedNominationIds());
+
+    this.#selectedNominationIds.set(
+      this.nominations()
+        .filter((nomination) => selected.has(nomination.id))
+        .filter(
+          (nomination) =>
+            !nomination.mass ||
+            (!!team &&
+              team.gender === nomination.gender &&
+              team.nomination_type === nomination.name),
+        )
+        .map((nomination) => nomination.id),
+    );
   }
 }

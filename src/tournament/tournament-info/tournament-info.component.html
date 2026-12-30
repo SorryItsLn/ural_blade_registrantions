@@ -11,7 +11,7 @@
 
       @if (data.nomination_single.length) {
         @for (nomination of data.nomination_single; track nomination.nomination_id) {
-          <h3 class="tournament-info__nomination-title">{{ nomination.name }}</h3>
+          <h3 class="tournament-info__nomination-title">{{ formatNominationLabel(nomination) }}</h3>
 
           @if (nomination.users.length) {
             <ol class="tournament-info__list">
@@ -33,7 +33,19 @@
 
       @if (data.nomination_mass.length) {
         @for (nomination of data.nomination_mass; track nomination.nomination_id) {
-          <h3 class="tournament-info__nomination-title">{{ nomination.name }}</h3>
+          <div class="tournament-info__nomination-header">
+            <h3 class="tournament-info__nomination-title">
+              {{ formatNominationLabel(nomination) }}
+            </h3>
+            <lib-button
+              size="sm"
+              type="button"
+              variant="secondary"
+              (click)="openGroups(nomination)"
+            >
+              Подгруппы
+            </lib-button>
+          </div>
 
           @if (nomination.teams.length) {
             <ol class="tournament-info__list">
@@ -54,5 +66,13 @@
 
     <h1 class="tournament-info__title">Турнир не найден</h1>
     <p class="tournament-info__hint">Возможно, ссылка устарела или турнир был удалён.</p>
+  }
+
+  @if (groupNomination(); as nomination) {
+    <app-team-groups-modal
+      [nomination]="nomination"
+      [tournamentId]="tournamentId()"
+      (closed)="closeGroups()"
+    />
   }
 </section>

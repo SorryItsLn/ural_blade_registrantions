@@ -1,0 +1,61 @@
+<lib-modal size="md" [title]="title()" (closed)="close()">
+  <form class="team-groups-modal__form" (submit)="onSubmit($event)">
+    <p class="team-groups-modal__hint">
+      Команды номинации будут распределены по подгруппам. Одинаковые входные данные и seed дают
+      одинаковый результат.
+    </p>
+
+    <div class="team-groups-modal__row">
+      <lib-input label="Количество подгрупп" type="number" [field]="teamGroupsForm.n_groups" />
+
+      <lib-input label="Seed" type="number" [field]="teamGroupsForm.seed" />
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p class="team-groups-modal__error">{{ message }}</p>
+    }
+
+    <div class="team-groups-modal__actions">
+      <lib-button type="submit" [disabled]="isSubmitting()" [fullWidth]="true">
+        {{ isSubmitting() ? 'Формируем…' : 'Сформировать подгруппы' }}
+      </lib-button>
+      <lib-button type="button" variant="secondary" [fullWidth]="true" (click)="close()">
+        Закрыть
+      </lib-button>
+    </div>
+
+    @if (result(); as response) {
+      @if (response.groups.length) {
+        <div class="team-groups-modal__groups">
+          @for (group of response.groups; track $index) {
+            <section class="team-groups-modal__group">
+              <h3 class="team-groups-modal__group-title">{{ group.title }}</h3>
+
+              @if (group.teams.length) {
+                <ol class="team-groups-modal__list">
+                  @for (team of group.teams; track $index) {
+                    <li class="team-groups-modal__team">{{ team }}</li>
+                  }
+                </ol>
+              } @else {
+                <p class="team-groups-modal__hint">Команд в подгруппе нет.</p>
+              }
+            </section>
+          }
+        </div>
+      }
+
+      @if (response.file_path) {
+        <lib-button
+          type="button"
+          variant="secondary"
+          [disabled]="isDownloading()"
+          [fullWidth]="true"
+          (click)="download()"
+        >
+          {{ isDownloading() ? 'Скачиваем…' : 'Скачать .xlsx' }}
+        </lib-button>
+      }
+    }
+  </form>
+</lib-modal>

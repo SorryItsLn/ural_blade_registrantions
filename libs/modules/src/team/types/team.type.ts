@@ -1,4 +1,5 @@
 import type { ApiStatusResponse, Gender } from '../../common';
+import type { NominationType } from '../../nomination';
 
 export type Fighter = {
   full_name: string;
@@ -16,7 +17,9 @@ export type Team = {
   creator: string;
   name: string;
   gender: Gender;
-  nomination_type: string;
+  city: string;
+  club: string;
+  nomination_type: NominationType;
   avatar_photo: string | null;
   fighters: Fighter[];
   supports: Support[];

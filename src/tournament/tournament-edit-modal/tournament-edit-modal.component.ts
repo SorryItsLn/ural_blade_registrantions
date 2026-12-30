@@ -14,11 +14,13 @@ import { form, minLength, required, validate } from '@angular/forms/signals';
 import { catchError, finalize, of, take } from 'rxjs';
 
 import {
+  Nomination,
   NominationApiService,
   Tournament,
   TournamentApiService,
   UpdateTournamentRequest,
   getApiErrorMessage,
+  getNominationLabel,
 } from '@ural-sword/modules';
 import {
   UiButtonComponent,
@@ -225,6 +227,10 @@ export class TournamentEditModalComponent {
     this.#selectedNominationIds.set(
       selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
     );
+  }
+
+  protected formatNomination(nomination: Nomination): string {
+    return getNominationLabel(nomination);
   }
 
   protected onSubmit(event: Event): void {

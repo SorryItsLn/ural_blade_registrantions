@@ -63,7 +63,9 @@
               [disabled]="isInTournament(nomination.id)"
               (change)="toggleNomination(nomination.id)"
             />
-            <span class="tournament-edit-modal__nomination-name">{{ nomination.name }}</span>
+            <span class="tournament-edit-modal__nomination-name">
+              {{ formatNomination(nomination) }}
+            </span>
             <span class="tournament-edit-modal__nomination-meta">
               @if (isInTournament(nomination.id)) {
                 Уже в турнире

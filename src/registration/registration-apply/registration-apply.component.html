@@ -61,8 +61,8 @@
                 <div
                   class="registration-apply__nominations registration-apply__nominations_preview"
                 >
-                  @for (nomination of genderGroup.nominations; track nomination.name) {
-                    <lib-badge tone="blue">{{ nomination.name }}</lib-badge>
+                  @for (nomination of genderGroup.nominations; track nomination.id) {
+                    <lib-badge tone="blue">{{ formatNomination(nomination) }}</lib-badge>
                   }
                 </div>
               </div>
@@ -165,7 +165,9 @@
                         <h4 class="registration-apply__gender-title">{{ genderGroup.title }}</h4>
 
                         <div class="registration-apply__nominations">
-                          @for (nomination of genderGroup.nominations; track nomination.name) {
+                          @for (nomination of genderGroup.nominations; track nomination.id) {
+                            @let unavailableReason = getNominationUnavailableReason(nomination);
+
                             <label
                               class="registration-apply__nomination"
                               [class.registration-apply__nomination_registered]="
@@ -176,18 +178,23 @@
                                 type="checkbox"
                                 [checked]="
                                   !isNominationRegistered(nomination.id) &&
-                                  isNominationSelected(nomination.name)
+                                  isNominationSelected(nomination.id)
                                 "
-                                [disabled]="isNominationRegistered(nomination.id)"
-                                (change)="toggleNomination(nomination.name)"
+                                [disabled]="
+                                  isNominationRegistered(nomination.id) ||
+                                  (!!unavailableReason && !isNominationSelected(nomination.id))
+                                "
+                                (change)="toggleNomination(nomination.id)"
                               />
                               <span class="registration-apply__nomination-name">
-                                {{ nomination.name }}
+                                {{ formatNomination(nomination) }}
                               </span>
                               @if (isNominationRegistered(nomination.id)) {
                                 <span class="registration-apply__registered">
                                   Вы сюда уже записаны
                                 </span>
+                              } @else if (unavailableReason; as reason) {
+                                <span class="registration-apply__unavailable">{{ reason }}</span>
                               }
                             </label>
                           }

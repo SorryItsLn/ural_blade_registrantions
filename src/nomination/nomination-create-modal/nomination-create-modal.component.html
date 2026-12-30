@@ -1,6 +1,18 @@
 <lib-modal size="sm" title="Новая номинация" (closed)="close()">
   <form class="nomination-create-modal__form" (submit)="onSubmit($event)">
-    <lib-input label="Название" [field]="nominationForm.name" />
+    <lib-select
+      label="Название"
+      placeholder="Выберите номинацию"
+      [field]="nominationForm.name"
+      [options]="NAME_OPTIONS"
+    />
+
+    <lib-select
+      label="Префикс"
+      [field]="nominationForm.prefix"
+      [options]="PREFIX_OPTIONS"
+      [placeholder]="PREFIX_PLACEHOLDER"
+    />
 
     <lib-checkbox label="Массовая номинация" variant="chip" [field]="nominationForm.mass" />
 

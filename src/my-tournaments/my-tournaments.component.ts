@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { finalize, take } from 'rxjs';
+import { catchError, finalize, of, take } from 'rxjs';
 
-import { UserTournamentApiService, getApiErrorMessage } from '@ural-sword/modules';
+import {
+  NominationApiService,
+  UserTournamentApiService,
+  UserTournamentNomination,
+  getApiErrorMessage,
+  getNominationLabel,
+} from '@ural-sword/modules';
 import { UiLoaderComponent } from '@ural-sword/shared-ui';
 
 import { REGISTRATION_ROUTING_BASE, REGISTRATION_ROUTING_LINKS } from '../registration/consts';
@@ -18,6 +24,7 @@ import { MY_TOURNAMENTS_ERROR_FALLBACK } from './consts';
 })
 export class MyTournamentsComponent {
   readonly #userTournamentService = inject(UserTournamentApiService);
+  readonly #nominationService = inject(NominationApiService);
   readonly #destroyRef = inject(DestroyRef);
 
   protected readonly tournaments = this.#userTournamentService.userTournamentsEntities;
@@ -27,6 +34,21 @@ export class MyTournamentsComponent {
 
   constructor() {
     this.#load();
+    this.#nominationService
+      .getAll()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+  }
+
+  protected formatNomination(nomination: UserTournamentNomination): string {
+    const fullNomination = this.#nominationService
+      .nominationsEntities()
+      .find((item) => item.id === nomination.nomination_id);
+
+    return getNominationLabel(fullNomination ?? nomination);
   }
 
   #load(): void {
